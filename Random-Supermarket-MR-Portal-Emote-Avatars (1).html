@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Supermarket | MR Command Center</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#eaf3ff;background:#07152c;--blue:#2878ed;--cyan:#45c8ff;--panel:#102748;--line:#24466f;--muted:#a9bfdc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 4%,#174b88 0,transparent 28%),radial-gradient(circle at 5% 35%,#102d55 0,transparent 32%),#07152c}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,#328bff,#2362d5);color:white;font-weight:800;cursor:pointer;box-shadow:0 6px 18px #1264d955}button:hover{filter:brightness(1.1);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}button.secondary{background:#183b65;color:#d8eaff;box-shadow:none;border:1px solid #315b88}button.ghost{background:transparent;border:1px solid #37618d;box-shadow:none;color:#d8eaff}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid #31577f;border-radius:12px;background:#081c36;color:#f4f9ff;outline:none}input:focus,select:focus,textarea:focus{border-color:#49bdff;box-shadow:0 0 0 3px #36aaff24}input::placeholder{color:#819bb9}
+.shell{max-width:1180px;margin:auto;padding:22px 18px 40px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.brandmark{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#59d4ff,#2471e8);display:grid;place-items:center;box-shadow:0 8px 24px #1489ff55;position:relative}.brandmark:before{content:"";width:21px;height:21px;background:#fff;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:rotate(12deg);border-radius:4px}.brandname{font-weight:950;letter-spacing:1.3px;font-size:13px}.brandtag{font-size:11px;color:#8fb5dc;margin-top:3px;letter-spacing:1px}
+.hero{position:relative;overflow:hidden;border:1px solid #2a5a8d;border-radius:24px;padding:28px;background:linear-gradient(115deg,#123b70,#14549a 55%,#1676b5);box-shadow:0 18px 45px #020b1b80}.hero:after{content:"";position:absolute;right:8%;top:-70px;width:220px;height:220px;border:26px solid #ffffff12;border-radius:38px;transform:rotate(24deg);box-shadow:70px 70px 0 -35px #ffffff0d}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:900;color:#a8e5ff}.hero h1{font-size:clamp(26px,5vw,42px);line-height:1.08;margin:9px 0}.hero p{margin:0;color:#c8e5ff;max-width:580px}.herochips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.chip{font-size:11px;font-weight:800;padding:7px 11px;border:1px solid #ffffff35;border-radius:999px;background:#ffffff13;color:#e9f7ff}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;margin-top:18px}.side,.panel{background:linear-gradient(160deg,#112b4c,#0d213c);border:1px solid var(--line);border-radius:19px;box-shadow:0 12px 30px #020b1b55}.side{padding:15px;height:max-content}.sidehead{font-size:10px;color:#83a9d0;letter-spacing:1.5px;font-weight:900;padding:8px 10px}.navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;box-shadow:none;color:#c7ddf5;padding:12px;border-radius:11px;margin:3px 0}.navbtn.active,.navbtn:hover{background:#1a4776;color:white;transform:none}.navicon{width:27px;height:27px;border-radius:8px;background:#23588c;display:grid;place-items:center;font-size:14px}.sidehint{margin:16px 5px 4px;padding:12px;border-radius:13px;background:#0a1b32;border:1px solid #24466b;color:#9bb7d4;font-size:11px;line-height:1.5}
+.content{min-width:0}.panel{padding:20px;margin-bottom:16px}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.panel h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:13px}.small{font-size:11px;color:#8eaccd}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat{padding:16px;border:1px solid #28527d;border-radius:16px;background:linear-gradient(145deg,#15375f,#102744)}.statlabel{font-size:11px;color:#a7c2df;font-weight:800}.statnum{font-size:28px;font-weight:950;margin-top:7px;color:white}.staticon{float:right;font-size:21px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.row .grow{flex:1;min-width:190px}.field{margin:13px 0}.field label{display:block;font-size:12px;font-weight:800;color:#c9e0f8;margin-bottom:7px}.statusmsg{padding:12px 14px;border-radius:12px;background:#102f53;border:1px solid #285b8b;color:#cbe7ff;font-size:13px;margin-top:12px;white-space:pre-wrap}.statusmsg.error{background:#421e34;border-color:#8c3b60;color:#ffd8e6}.hidden{display:none!important}
+.tablewrap{overflow:auto;margin-top:14px;border:1px solid #25496f;border-radius:13px}table{width:100%;min-width:760px;border-collapse:collapse}th,td{text-align:left;padding:13px;border-bottom:1px solid #203f61;vertical-align:top;font-size:12px}th{background:#16375d;color:#a9c8e8;font-size:10px;letter-spacing:1px;text-transform:uppercase}td{color:#e0edfa}tr:last-child td{border-bottom:0}.pill{display:inline-block;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:900;background:#24466b;color:#d5eaff}.pill.accepted{background:#145b53;color:#b7fff0}.pill.rejected{background:#65324a;color:#ffd5e2}.pill.pending{background:#66501f;color:#ffe8a7}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.actions button{font-size:10px;padding:7px 9px;border-radius:8px}
+.loginbox{max-width:490px;margin:28px auto}.loginbox .panel{padding:24px}.loginbadge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#143e68;padding:7px 10px;font-size:10px;font-weight:900;color:#bceaff}.loginbox h2{font-size:24px;margin:15px 0 5px}.loginbox p{line-height:1.5}.loginart{height:90px;border-radius:15px;margin:16px 0;background:linear-gradient(120deg,#1263ae,#39b8ee);position:relative;overflow:hidden}.loginart:before,.loginart:after{content:"";position:absolute;width:48px;height:48px;border-radius:11px;background:#ffffff25;transform:rotate(25deg);top:22px;left:24%}.loginart:after{left:65%;top:-8px;width:95px;height:95px;border:14px solid #ffffff25;background:transparent}
+.applychoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.applychoice{padding:18px;text-align:left;border:1px solid #3975ad;border-radius:16px;background:linear-gradient(145deg,#163e69,#102947);box-shadow:0 10px 24px #020b1b55}.applychoice strong{display:block;font-size:16px;margin-bottom:7px}.applychoice span{display:block;color:#b8d4f0;font-size:12px;line-height:1.45}.applychoice small{display:inline-block;margin-top:12px;color:#8fe0ff;font-weight:900}.linkbtn{background:none;color:#8fdcff;padding:8px 0;box-shadow:none;font-size:12px;text-decoration:underline}.foot{font-size:11px;color:#7898b9;line-height:1.6;text-align:center;margin:18px 0}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{display:flex;overflow:auto;gap:5px;padding:8px}.sidehead,.sidehint{display:none}.navbtn{width:auto;white-space:nowrap;padding:9px 11px;font-size:11px}.navicon{width:23px;height:23px}.stats{gap:8px}.stat{padding:12px}.statnum{font-size:23px}.hero{padding:22px}.panel{padding:16px}}
+@media(max-width:520px){.applychoices{grid-template-columns:1fr}}
+@media(max-width:430px){.topbar{align-items:flex-start}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.brandtag{font-size:9px}}
+
+/* Random Supermarket visual identity refresh */
+:root{--blue:#2477e8;--cyan:#62d4ff;--panel:#102b4e;--line:#315d8a;--muted:#b2c9e3}
+body{background:radial-gradient(ellipse at 50% -15%,#2476c7 0,transparent 38%),radial-gradient(circle at 0 48%,#0d315d 0,transparent 30%),linear-gradient(180deg,#07172e,#061226 72%)}
+.store-ribbon{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px max(18px,calc((100% - 1180px)/2));background:linear-gradient(90deg,#0d3c78,#1268b0,#0d3c78);border-bottom:1px solid #62caff55;color:#dff5ff;font-size:10px;font-weight:900;letter-spacing:1.1px}
+.brandmark{font-size:25px;color:white;border:2px solid #bceeff;box-shadow:0 0 0 4px #43baff20,0 9px 25px #1489ff66}
+.brandmark:before{display:none}
+.brandname{font-size:14px;letter-spacing:1.6px;color:#f4fbff}.brandtag{color:#8fd9ff}
+.hero{min-height:240px;padding:30px 32px;background:linear-gradient(112deg,#0d3b75 0%,#1264a9 58%,#1685b9 100%);border:1px solid #53bfff88;box-shadow:0 20px 48px #020b1b99,inset 0 1px #ffffff20}
+.hero:before{content:"";position:absolute;right:-35px;bottom:-90px;width:330px;height:175px;border:10px solid #d7f5ff20;border-radius:22px;transform:rotate(-13deg);box-shadow:0 -18px 0 -8px #ffffff0b,0 -38px 0 -18px #ffffff0b}
+.hero:after{right:7%;top:-78px;width:205px;height:205px;border:22px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 22px #ffffff08,0 0 0 46px #ffffff05;transform:none}
+.hero h1{max-width:700px;text-shadow:0 3px 18px #001b3d55}.hero p{font-size:14px;line-height:1.65}
+.hero-shelf{position:absolute;right:34px;bottom:25px;display:flex;gap:7px;align-items:center;padding:9px 12px;border:1px solid #d9f4ff55;border-radius:16px;background:#05264c66;backdrop-filter:blur(8px);font-size:23px;box-shadow:0 8px 24px #00152e44}.hero-shelf span:nth-child(even){transform:translateY(-5px)}
+.herochips{position:relative;z-index:1}.chip{background:#e8f8ff18;border-color:#bceaff55}
+.panel,.side{background:linear-gradient(155deg,#12345a,#0b203b 80%);border-color:#2e5b87;box-shadow:0 14px 34px #020b1b66,inset 0 1px #ffffff08}
+.panel{position:relative;overflow:hidden}.panel:before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:linear-gradient(90deg,#38a9ff,#7ee4ff,#2b77e5)}
+.loginbadge{background:#123f70;border:1px solid #3a80b5;color:#c8f1ff;letter-spacing:.4px}
+.applychoices{gap:15px}.applychoice{position:relative;overflow:hidden;min-height:150px;padding:21px;border:1px solid #3e83b7;background:linear-gradient(145deg,#174b7a,#102b4b);box-shadow:0 12px 25px #020b1b55;transition:transform .18s,border-color .18s,box-shadow .18s}
+.applychoice:after{content:"🛒";position:absolute;right:15px;bottom:8px;font-size:46px;opacity:.12;transform:rotate(-12deg)}
+.applychoice:hover{transform:translateY(-4px);border-color:#83dcff;box-shadow:0 16px 30px #00152e88}.applychoice strong{font-size:18px;color:#f3fbff}.applychoice .profile-display{display:block;margin-top:12px;padding:8px 10px;width:max-content;max-width:100%;border:1px solid #67cfff55;border-radius:10px;background:#06264a88;color:#d9f3ff;font-size:11px}.applychoice .profile-display b{color:#8ee4ff}.applychoice small{color:#8ee4ff;letter-spacing:.5px}
+.applychoice:first-child{background:linear-gradient(145deg,#174879,#102c50)}.applychoice:last-child{background:linear-gradient(145deg,#164f70,#102c50)}
+.store-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.store-tags span{font-size:9px;font-weight:900;letter-spacing:.7px;padding:6px 9px;border-radius:999px;color:#bceaff;background:#12395f;border:1px solid #2e6492}
+.field label{letter-spacing:.35px;color:#d9edff}.field{margin:16px 0}input,select,textarea{background:#071b34;border-color:#315f8d}input:focus,select:focus,textarea:focus{border-color:#69d7ff;box-shadow:0 0 0 3px #36aaff2b}
+button{background:linear-gradient(135deg,#319dff,#1761d1);box-shadow:0 7px 18px #1264d955}button.secondary{background:#163d66;border-color:#3975a8}button.ghost{border-color:#4a85b7}
+.stat{background:linear-gradient(145deg,#17416c,#102947);border-color:#3470a1}.statnum{color:#a9eaff}
+th{background:#17416b}.navbtn.active,.navbtn:hover{background:#174f80}.navicon{background:#1d6095}
+.foot{padding:16px;border-top:1px solid #1c4165;color:#8baaca}
+@media(max-width:760px){.hero-shelf{position:relative;right:auto;bottom:auto;width:max-content;max-width:100%;margin-top:18px}.hero{padding:23px}.store-ribbon{font-size:9px;justify-content:center}.hero:after{right:-90px}}
+@media(max-width:430px){.store-ribbon span:nth-child(2){display:none}.brandname{font-size:12px}}
+
+
+/* Premium Random Supermarket V2 styling */
+:root{--ice:#dff6ff;--glow:#55caff;--deep:#06152b}
+body{background-image:radial-gradient(circle at 12% 12%,#1a67a044 0,transparent 23%),radial-gradient(circle at 88% 28%,#16a4d533 0,transparent 24%),linear-gradient(135deg,#061326 0%,#092344 48%,#061326 100%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:linear-gradient(#6ecfff22 1px,transparent 1px),linear-gradient(90deg,#6ecfff22 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
+.shell{position:relative;z-index:1;padding-top:26px}
+.store-ribbon{position:relative;z-index:2;background:linear-gradient(90deg,#082c59,#0876b8 48%,#082c59);box-shadow:0 5px 24px #00142c99;letter-spacing:1.35px}
+.brandmark{width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#8be8ff,#1680f2 70%);font-size:29px;box-shadow:0 0 0 5px #50caff18,0 12px 30px #168bff55}
+.brandname{font-size:15px;text-shadow:0 2px 12px #43bfff44}
+.brandtag{font-size:10px;letter-spacing:1.8px;text-transform:uppercase}
+.hero{border-radius:27px;min-height:258px;padding:34px 36px;background:linear-gradient(115deg,#0a3265 0%,#0c5794 48%,#087eaa 100%);box-shadow:0 24px 60px #0008,inset 0 1px #ffffff33}
+.hero:before{content:"🛒";position:absolute;right:9%;top:45px;font-size:108px;opacity:.12;filter:drop-shadow(0 8px 12px #00152e);transform:rotate(-12deg)}
+.hero:after{border-color:#b9edff19;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff05}
+.eyebrow{display:inline-flex;padding:7px 11px;border:1px solid #a9eaff55;border-radius:999px;background:#d8f6ff12;color:#c9f3ff;letter-spacing:1.8px}
+.hero h1{font-size:clamp(30px,5.2vw,48px);letter-spacing:-1.2px;margin:14px 0 10px}
+.hero p{font-size:14px;max-width:610px;color:#d4edff}
+.chip{padding:8px 12px;backdrop-filter:blur(6px)}
+.hero-shelf{right:36px;bottom:29px;padding:11px 15px;border-radius:18px;background:#031d3bbd;border-color:#b8edff77;font-size:25px}
+#publicPanel.loginbox{max-width:900px;margin:25px auto 30px}
+#publicPanel>.panel{padding:26px;border-radius:24px;background:linear-gradient(155deg,#12375fef,#091e38f5);box-shadow:0 22px 58px #0007,inset 0 1px #ffffff12}
+#publicPanel .panelhead{align-items:flex-start;padding-bottom:17px;border-bottom:1px solid #6ecfff25}
+#publicPanel .panelhead h2{font-size:25px;letter-spacing:-.5px}
+#publicPanel .muted{max-width:600px;line-height:1.6}
+.store-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.store-tags span{font-size:9px;font-weight:950;letter-spacing:1px;padding:7px 10px;border-radius:8px;background:#0a4775;border:1px solid #49bfff55;color:#c9f3ff}
+.applychoices{gap:18px;margin:22px 0 8px}
+.applychoice{min-height:190px;padding:22px;border-radius:20px;border-color:#4ca4d2;background:linear-gradient(145deg,#164d7c,#0a2848 85%);box-shadow:0 15px 34px #00152e88,inset 0 1px #ffffff18;transition:all .2s ease}
+.applychoice:before{content:"OFFICIAL APPLICATION";display:inline-block;font-size:9px;font-weight:950;letter-spacing:1.5px;color:#a8eaff;padding:6px 9px;border:1px solid #7bdcff55;border-radius:999px;background:#062b4b99;margin-bottom:14px}
+.applychoice:after{content:"🛍️";font-size:60px;right:18px;bottom:14px;opacity:.15;filter:drop-shadow(0 6px 8px #001)}
+.applychoice strong{font-size:20px;letter-spacing:-.3px;margin-bottom:9px}
+.applychoice span:not(.profile-display){max-width:330px;line-height:1.6}
+.applychoice .profile-display{position:relative;z-index:1;display:flex;align-items:center;gap:11px;margin-top:15px;padding:10px 12px;width:fit-content;max-width:100%;border-radius:15px;background:#041d38cc;border-color:#6bd8ff66;box-shadow:inset 0 1px #ffffff12}
+/* Animated Roblox emote showcase */
+.avatar-emote{width:68px;height:68px;flex:0 0 68px;position:relative;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,#1a79bd,#092c53);border:1px solid #80e4ff88;box-shadow:0 0 18px #35bfff55;overflow:visible}
+.avatar-emote img{width:64px;height:64px;object-fit:contain;border-radius:14px;filter:drop-shadow(0 5px 6px #001a35);animation:rsDance .82s ease-in-out infinite alternate;transform-origin:50% 85%}.avatar-emote img.avatar-unavailable{opacity:.25;filter:grayscale(1)}
+.avatar-emote:after{content:"✨";position:absolute;right:-8px;top:-10px;font-size:20px;animation:rsSparkle 1.15s ease-in-out infinite}
+.emote-tag{display:inline-block;margin-top:5px;padding:4px 7px;border-radius:999px;background:#0d4c72;color:#9eeaff;font-size:9px;font-weight:950;letter-spacing:1px}
+@keyframes rsDance{0%{transform:translateY(2px) rotate(-7deg) scale(.98)}35%{transform:translateY(-5px) rotate(5deg) scale(1.03)}70%{transform:translateY(1px) rotate(-3deg)}100%{transform:translateY(-4px) rotate(7deg) scale(1.02)}}
+@keyframes rsSparkle{0%,100%{transform:scale(.75) rotate(-15deg);opacity:.55}50%{transform:scale(1.2) rotate(18deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.avatar-emote img,.avatar-emote:after{animation:none}}
+.applychoice small{position:relative;z-index:1;display:block;margin-top:16px;font-size:10px;letter-spacing:1.3px}
+.applychoice:first-child{background:linear-gradient(145deg,#164d7c,#0b2949 82%)}
+.applychoice:last-child{background:linear-gradient(145deg,#10556f,#0a2948 82%)}
+.applychoice:hover{transform:translateY(-5px);border-color:#a4edff;box-shadow:0 22px 42px #00152eaa,0 0 0 1px #7bdcff44}
+#openHrLogin{border-color:#5da9d5!important;background:#0a3155!important;color:#dff7ff!important;box-shadow:0 8px 18px #00152e55}
+.panel,.side{backdrop-filter:blur(12px)}
+.stat{border-radius:18px;background:linear-gradient(145deg,#17436e,#0b2542);box-shadow:inset 0 1px #ffffff12,0 10px 25px #00152e55}
+.statnum{letter-spacing:-1px;text-shadow:0 3px 15px #3aaeff55}
+button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:not(:disabled):hover{box-shadow:0 10px 24px #168bff66}
+input,select,textarea{background:#061a32;border-color:#315f88}
+.foot{position:relative;z-index:1;color:#8fb2d1;letter-spacing:.3px}
+@media(max-width:760px){.hero{min-height:0;padding:25px 22px}.hero:before{right:5%;top:35px;font-size:75px;opacity:.1}.hero-shelf{margin-top:20px}.applychoice{min-height:170px}#publicPanel>.panel{padding:19px}}
+@media(max-width:520px){#publicPanel .panelhead{gap:14px}.applychoice{padding:19px}.hero h1{font-size:32px}.hero-shelf{font-size:20px;gap:5px}}
+
+
+/* Larger featured Roblox profile displays on both application cards */
+.applychoice{min-height:310px;padding:24px;display:flex;flex-direction:column;align-items:stretch}
+.applychoice .profile-display{width:100%;max-width:none;box-sizing:border-box;min-height:178px;margin-top:18px;padding:16px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;border-radius:18px;background:linear-gradient(145deg,#06213dcc,#0b3b62cc);border:1px solid #7bdcff88;box-shadow:inset 0 1px #ffffff18,0 8px 22px #00152e66}
+.applychoice .profile-display b{display:block;font-size:16px;letter-spacing:.2px;color:#bcefff}
+.avatar-emote{width:116px;height:116px;flex:0 0 116px;border-radius:24px;border:2px solid #9aeaff;box-shadow:0 0 0 5px #50caff20,0 0 28px #35bfff88;background:linear-gradient(145deg,#218bd1,#092c53)}
+.avatar-emote img{width:108px;height:108px;border-radius:19px;object-fit:cover}
+.avatar-emote:after{right:-12px;top:-13px;font-size:27px}
+.applychoice .profile-display .emote-tag{font-size:10px;padding:6px 11px;margin-top:7px}
+.applychoice small{margin-top:18px}
+@media(max-width:520px){.applychoice{min-height:0;padding:20px}.applychoice .profile-display{min-height:165px}.avatar-emote{width:108px;height:108px;flex-basis:108px}.avatar-emote img{width:100px;height:100px}}
+</style>
+</head>
+<body>
+<div class="store-ribbon"><span>🔵 RANDOM SUPERMARKET</span><span>YOUR COMMUNITY • YOUR CAREER • YOUR STORE</span><span>🛍️ OFFICIAL RECRUITMENT</span></div>
+<div class="shell">
+<header class="topbar">
+  <div class="brand"><div class="brandmark" aria-hidden="true">🛒</div><div><div class="brandname">RANDOM SUPERMARKET</div><div class="brandtag">STAFF OPERATIONS • MR PORTAL</div></div></div>
+  <div class="row"><button id="backToApply" class="ghost">📝 Apply</button><button id="topLogout" class="ghost hidden">Sign out</button></div>
+</header>
+<section class="hero">
+  <div class="eyebrow">🎮 STAFF COMMAND CENTER</div>
+  <h1>Management Recruitment<br>Dashboard</h1>
+  <p>Your central hub for reviewing applicants, tracking recruitment progress, and managing the Random Supermarket HR team.</p>
+  <div class="herochips"><span class="chip">🛒 STORE OPERATIONS</span><span class="chip">👥 MANAGEMENT TEAM</span><span class="chip">⭐ GROW WITH US</span></div>
+  <div class="hero-shelf" aria-hidden="true"><span>🥤</span><span>🍎</span><span>🥐</span><span>🧃</span><span>🍪</span><span>🧸</span><span>🛍️</span></div>
+</section>
+
+
+<section id="publicPanel" class="loginbox" style="max-width:760px">
+  <div class="panel">
+    <div class="panelhead">
+      <div><span class="loginbadge">📝 OPEN RECRUITMENT</span><h2 style="margin-top:14px">Public Application Board</h2>
+      <p class="muted">Choose the application that matches your experience and take the next step in your Random Supermarket career.</p><div class="store-tags"><span>🧺 STAFFING</span><span>🏷️ MANAGEMENT</span><span>💙 TEAMWORK</span></div></div>
+      <a id="openHrLogin" class="ghost" href="?page=hr" style="display:inline-block;text-decoration:none;border-radius:12px;padding:11px 16px;font-weight:800">🔐 HR Login</a>
+    </div>
+    <div class="applychoices">
+      <a class="applychoice" id="chooseNonExperienced" href="?page=mr&type=non_experienced" style="text-decoration:none;color:inherit"><strong>📝 MR Application</strong><span>For applicants who are new to management or have limited previous experience.</span><span class="profile-display"><span class="avatar-emote"><img data-roblox-avatar="random_a456" alt="random_a456 Roblox avatar" src="https://www.roblox.com/headshot-thumbnail/image?userId=1&width=150&height=150&format=png"></span><span><b>@random_a456</b><br><span class="emote-tag">✨ DANCE EMOTE</span></span></span><small>OPEN APPLICATION →</small></a>
+      <a class="applychoice" id="chooseExperienced" href="?page=mr&type=experienced" style="text-decoration:none;color:inherit"><strong>🏅 MR Forums</strong><span>For applicants with previous management or staffing experience.</span><span class="profile-display"><span class="avatar-emote"><img data-roblox-avatar="nickomoto010" alt="nickomoto010 Roblox avatar" src="https://www.roblox.com/headshot-thumbnail/image?userId=1&width=150&height=150&format=png"></span><span><b>@nickomoto010</b><br><span class="emote-tag">✨ DANCE EMOTE</span></span></span><small>OPEN FORUMS →</small></a>
+    </div>
+    <form id="publicApplicationForm">
+      <h2 style="font-size:16px;margin:8px 0 14px">Application Form</h2>
+      <input id="applicationType" type="hidden" value="non_experienced">
+      <div class="field"><label>1. ROBLOX PROFILE</label><a id="robloxProfileLink" class="ghost" href="https://www.roblox.com/search/users?keyword=nickomoto010" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none;border-radius:12px;padding:12px 16px;font-weight:800">View Roblox Profile ↗</a><input id="publicRoblox" type="hidden" value="nickomoto010"></div>
+      <div class="field"><label for="publicDiscord">2. DISCORD USERNAME</label><input id="publicDiscord" maxlength="80" placeholder="Enter your Discord username" required></div>
+      <div class="field"><label for="publicDiscordId">3. DISCORD USER ID</label><input id="publicDiscordId" maxlength="30" placeholder="Enter your Discord user ID" required></div>
+      <div class="field"><label for="publicExperience">4. EXPERIENCE</label><textarea id="publicExperience" rows="3" maxlength="1500" placeholder="Describe your previous experience (or write N/A if you are new)." required></textarea></div>
+      <div class="field"><label for="publicMotivation">5. WHY SHOULD WE SELECT YOU, AND WHAT DO YOU HOPE TO ACHIEVE?</label><textarea id="publicMotivation" rows="4" maxlength="2000" placeholder="Explain your motivation and goals for joining Random Supermarket MR." required></textarea></div>
+      <button id="submitApplicationBtn" type="submit" style="width:100%">🚀 Submit Application</button>
+    </form>
+    <div id="publicSubmitStatus" class="statusmsg hidden" role="status"></div>
+    <p class="small">Your application is sent to the private HR review dashboard. Applicants cannot view other people's submissions.</p>
+  </div>
+</section>
+
+<section id="loginPanel" class="loginbox hidden">
+  <div class="panel">
+    <span class="loginbadge">🔐 SECURE HR ACCESS</span><div class="loginart"></div>
+    <h2>Welcome back, HR!</h2><p class="muted">Sign in using your authorized Random Supermarket HR account.</p>
+    <form id="loginForm">
+      <div class="field"><label for="email">EMAIL ADDRESS</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+      <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></div>
+      <button type="submit" id="loginBtn" style="width:100%;margin-top:8px">🚀 Enter Dashboard</button>
+    </form>
+    <button id="forgotBtn" class="linkbtn">Forgot your password?</button>
+    <div id="loginStatus" class="statusmsg hidden" role="status"></div>
+    <div id="resetBox" class="hidden">
+      <div class="field"><label for="resetEmail">ACCOUNT EMAIL</label><input id="resetEmail" type="email" placeholder="Enter your Supabase account email"></div>
+      <button id="sendResetBtn" class="secondary">Send password reset email</button>
+    </div>
+    <div id="newPasswordBox" class="hidden">
+      <div class="field"><label for="newPassword">NEW PASSWORD</label><input id="newPassword" type="password" minlength="8" placeholder="Choose at least 8 characters"></div>
+      <button id="saveNewPasswordBtn">Save new password</button>
+    </div>
+  </div>
+</section>
+
+<section id="appPanel" class="layout hidden">
+  <aside class="side">
+    <div class="sidehead">MAIN MENU</div>
+    <button class="navbtn active" data-view="overview"><span class="navicon">🏠</span>Overview</button>
+    <button class="navbtn" data-view="applications"><span class="navicon">📋</span>Applications</button>
+    <button class="navbtn" data-view="access"><span class="navicon">🛡️</span>HR Access</button>
+    <div class="sidehint">🔷 <b>Random Supermarket HR</b><br>Authorized staff can review recruitment applications here.</div>
+  </aside>
+  <main class="content">
+    <section id="overviewView">
+      <div class="panel">
+        <div class="panelhead"><div><h2>Welcome to the command center</h2><div id="who" class="muted"></div></div><button class="secondary" id="refreshBtn">↻ Refresh data</button></div>
+        <p class="muted">Manage the recruitment pipeline and keep track of incoming MR applicants.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="staticon">📨</span><div class="statlabel">TOTAL APPLICATIONS</div><div id="totalCount" class="statnum">—</div></div>
+        <div class="stat"><span class="staticon">⏳</span><div class="statlabel">PENDING REVIEW</div><div id="pendingCount" class="statnum">—</div></div>
+        <div class="stat"><span class="staticon">🏆</span><div class="statlabel">ACCEPTED</div><div id="acceptedCount" class="statnum">—</div></div>
+      </div>
+      <div class="panel"><h2>Quick actions</h2><p class="muted">Jump straight into the recruitment workflow.</p><div class="row"><button id="goApps">📋 Review applications</button><button class="secondary" id="overviewRefresh">↻ Update overview</button></div></div>
+    </section>
+    <section id="applicationsView" class="hidden">
+      <div class="panel">
+        <div class="panelhead"><div><h2>📋 Applicant list</h2><div class="muted">Review, search, and update application decisions.</div></div><button class="secondary" id="refreshApps">↻ Refresh</button></div>
+        <div class="row" style="margin-top:16px"><input class="grow" id="search" placeholder="Search Roblox username or Discord"><select id="filter" style="max-width:190px"><option value="all">All statuses</option><option value="pending">Pending</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option></select></div>
+        <div id="appStatus" class="statusmsg hidden"></div>
+        <div class="tablewrap"><table><thead><tr><th>Applicant</th><th>Type</th><th>Contact</th><th>Responses</th><th>Status / Actions</th></tr></thead><tbody id="applicationRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+      </div>
+    </section>
+    <section id="accessView" class="hidden">
+      <div class="panel"><h2>🛡️ HR access information</h2><p class="muted">Dashboard access is controlled by Supabase Authentication and the <b>hr_members</b> table. Each HR member must sign in with their own account and have an active membership record.</p><div class="statusmsg">For safety, do not share passwords or add public access. A project owner must authorize each HR account in Supabase.</div></div>
+    </section>
+  </main>
+</section>
+<div class="foot">🛒 RANDOM SUPERMARKET • MANAGEMENT RECRUITMENT<br>Thank you for being part of our store community. • Secure HR access powered by Supabase.</div>
+</div>
+<script>
+(() => {
+  const SUPABASE_URL = "https://dxfeedrwloybedngjiou.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_AB8xB6Fo55acz-f6VwqsIA_v7BU7PEM";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = id => document.getElementById(id);
+  let applications = [];
+  function msg(id,text,error=false){const el=$(id);el.textContent=text;el.classList.remove("hidden");el.classList.toggle("error",error)}
+  function hide(id){$(id).classList.add("hidden")}
+  const pageParams = new URLSearchParams(window.location.search);
+  const requestedPage = pageParams.get("page") || "home";
+  function showPublic(){
+    $("publicPanel").classList.remove("hidden");
+    $("loginPanel").classList.add("hidden");
+    $("appPanel").classList.add("hidden");
+    $("topLogout").classList.add("hidden");
+    document.querySelector("#publicPanel .panelhead").classList.remove("hidden");
+    document.querySelector("#publicPanel .applychoices").classList.remove("hidden");
+    $("publicApplicationForm").classList.add("hidden");
+    hide("publicSubmitStatus");
+    $("backToApply").textContent = "📝 Apply";
+  }
+  function showHrLogin(){
+    $("publicPanel").classList.add("hidden");
+    $("appPanel").classList.add("hidden");
+    $("loginPanel").classList.remove("hidden");
+    $("topLogout").classList.add("hidden");
+  }
+  function showMrPage(){
+    $("publicPanel").classList.remove("hidden");
+    $("loginPanel").classList.add("hidden");
+    $("appPanel").classList.add("hidden");
+    $("topLogout").classList.add("hidden");
+    document.querySelector("#publicPanel .panelhead").classList.add("hidden");
+    document.querySelector("#publicPanel .applychoices").classList.add("hidden");
+    $("publicApplicationForm").classList.remove("hidden");
+    const applicationType = pageParams.get("type") === "experienced" ? "experienced" : "non_experienced";
+    $("applicationType").value = applicationType;
+    // Keep the account username hidden for the database; show only its Roblox profile link.
+    const profileUsername = applicationType === "experienced" ? "nickomoto010" : "random_a456";
+    $("publicRoblox").value = profileUsername;
+    $("robloxProfileLink").href = "https://www.roblox.com/search/users?keyword=" + encodeURIComponent(profileUsername);
+    $("robloxProfileLink").textContent = "View Roblox Profile (@" + profileUsername + ") ↗";
+    $("backToApply").textContent = "← Application Board";
+  }
+  // Resolve each Roblox username, then load its real avatar headshot.
+  // Try Roblox's official API first and the compatible proxy if the browser blocks it.
+  async function loadRobloxProfileAvatars(){
+    const imgs=[...document.querySelectorAll("img[data-roblox-avatar]")];
+    for(const img of imgs){
+      const username=img.dataset.robloxAvatar;
+      const providers=[
+        {users:"https://users.roblox.com/v1/usernames/users",thumbs:"https://thumbnails.roblox.com/v1/users/avatar-headshot"},
+        {users:"https://users.roproxy.com/v1/usernames/users",thumbs:"https://thumbnails.roproxy.com/v1/users/avatar-headshot"}
+      ];
+      let loaded=false;
+      for(const provider of providers){
+        try{
+          const userResponse=await fetch(provider.users,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usernames:[username],excludeBannedUsers:true})});
+          if(!userResponse.ok) continue;
+          const userData=await userResponse.json();
+          const userId=userData.data?.[0]?.id;
+          if(!userId) continue;
+          const thumbResponse=await fetch(provider.thumbs+"?userIds="+userId+"&size=150x150&format=Png&isCircular=false");
+          if(!thumbResponse.ok) continue;
+          const thumbData=await thumbResponse.json();
+          const imageUrl=thumbData.data?.[0]?.imageUrl;
+          if(!imageUrl) continue;
+          await new Promise((resolve,reject)=>{
+            img.onload=()=>resolve();
+            img.onerror=()=>reject(new Error("Avatar image failed to load"));
+            img.src=imageUrl;
+          });
+          loaded=true;
+          break;
+        }catch(error){ console.warn("Avatar lookup attempt failed for",username,error); }
+      }
+      if(!loaded){
+        img.alt=username+" Roblox avatar could not be loaded";
+        img.classList.add("avatar-unavailable");
+      }
+    }
+  }
+  loadRobloxProfileAvatars();
+  if(requestedPage === "hr") showHrLogin();
+  else if(requestedPage === "mr") showMrPage();
+  $("backToApply").addEventListener("click",()=>{ window.location.href = window.location.pathname; });
+  $("backToApply").addEventListener("click",showPublic);
+  $("publicApplicationForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const btn=$("submitApplicationBtn");btn.disabled=true;btn.textContent="Submitting...";
+    hide("publicSubmitStatus");
+    const payload={
+      application_type:$("applicationType").value,
+      roblox_username:$("publicRoblox").value.trim(),
+      discord_username:$("publicDiscord").value.trim(),
+      discord_id:$("publicDiscordId").value.trim(),
+      experience:$("publicExperience").value.trim(),
+      motivation:$("publicMotivation").value.trim(),
+      goals:$("publicMotivation").value.trim(),
+      status:"pending",
+      reviewer_id:null
+    };
+    const {error}=await client.from("applications").insert(payload);
+    btn.disabled=false;btn.textContent="🚀 Submit Application";
+    if(error){
+      if(error.code === "23505" || /duplicate key|unique constraint/i.test(error.message||"")){
+        msg("publicSubmitStatus","This Roblox profile has already submitted an application. Each player may submit only one application, whether MR Application or MR Forums.",true);
+      } else {
+        msg("publicSubmitStatus","Submission failed: "+error.message+" If this is the first setup, the database submission policy may still need to be added.",true);
+      }
+      return;
+    }
+    $("publicApplicationForm").reset();
+    msg("publicSubmitStatus","✅ Your application has been submitted successfully! The HR team will review it. Thank you for applying.",false);
+  });
+  function showLogin(text,error=true){$("appPanel").classList.add("hidden");$("topLogout").classList.add("hidden");$("loginPanel").classList.remove("hidden");if(text)msg("loginStatus",text,error)}
+  async function authorizeAndEnter(user){
+    const {data:member,error}=await client.from("hr_members").select("display_name,active").eq("user_id",user.id).maybeSingle();
+    if(error){showLogin("Could not verify HR access: "+error.message);return}
+    if(!member||member.active!==true){await client.auth.signOut();showLogin("This account is not an active HR member. Ask an authorized project administrator to add your account to hr_members.");return}
+    $("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");$("topLogout").classList.remove("hidden");
+    $("who").textContent="Signed in as "+(member.display_name||user.email||user.id);
+    await loadApplications();
+  }
+  async function loadApplications(){
+    msg("appStatus","Loading applications...");
+    const {data,error}=await client.from("applications").select("id,application_type,roblox_username,discord_username,discord_id,experience,motivation,goals,status,review_note,created_at").order("created_at",{ascending:false});
+    if(error){msg("appStatus","Unable to load applications: "+error.message,true);return}
+    applications=data||[];renderApplications();
+    $("totalCount").textContent=applications.length;
+    $("pendingCount").textContent=applications.filter(a=>a.status==="pending").length;
+    $("acceptedCount").textContent=applications.filter(a=>a.status==="accepted").length;
+    msg("appStatus",applications.length+" application(s) loaded.");
+  }
+  function renderApplications(){
+    const q=$("search").value.toLowerCase().trim(),f=$("filter").value;
+    const rows=applications.filter(a=>(f==="all"||a.status===f)&&[a.roblox_username,a.discord_username,a.discord_id].some(v=>(v||"").toLowerCase().includes(q)));
+    const body=$("applicationRows");body.replaceChildren();
+    if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No applications found.";td.className="muted";tr.append(td);body.append(tr);return}
+    for(const a of rows){
+      const tr=document.createElement("tr");
+      const cell=value=>{const td=document.createElement("td");td.textContent=value||"—";return td};
+      const applicant=cell(a.roblox_username);applicant.textContent="";
+      const strong=document.createElement("strong");strong.textContent=a.roblox_username||"Unknown player";applicant.append(strong,document.createElement("br"));
+      const date=document.createElement("span");date.className="small";date.textContent=new Date(a.created_at).toLocaleString();applicant.append(date);
+      tr.append(applicant,cell(a.application_type==="experienced"?"MR Forums":"MR Application"),cell((a.discord_username||"—")+" · "+(a.discord_id||"—")));
+      const response=cell("Experience: "+(a.experience||"—")+"\nMotivation: "+(a.motivation||"—")+"\nGoals: "+(a.goals||"—"));response.style.whiteSpace="pre-wrap";tr.append(response);
+      const status=cell("");const pill=document.createElement("span");pill.className="pill "+(a.status||"pending");pill.textContent=(a.status||"pending").toUpperCase();status.append(pill);
+      const actions=document.createElement("div");actions.className="actions";
+      for(const next of ["accepted","rejected","pending"]){const b=document.createElement("button");b.className=next==="pending"?"secondary":"";b.textContent=next==="pending"?"Pending":next[0].toUpperCase()+next.slice(1);b.addEventListener("click",()=>updateStatus(a.id,next));actions.append(b)}
+      status.append(actions);tr.append(status);body.append(tr);
+    }
+  }
+  async function updateStatus(id,status){
+    const {data:{user}}=await client.auth.getUser();
+    const {error}=await client.from("applications").update({status,reviewer_id:user?.id,updated_at:new Date().toISOString()}).eq("id",id);
+    if(error){msg("appStatus",error.message,true);return}
+    msg("appStatus","Application status updated.");await loadApplications();
+  }
+  $("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();$("loginBtn").disabled=true;$("loginBtn").textContent="Checking access...";
+    const {data,error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    $("loginBtn").disabled=false;$("loginBtn").textContent="🚀 Enter Dashboard";
+    if(error){msg("loginStatus",error.message,true);return}
+    await authorizeAndEnter(data.user);
+  });
+  $("forgotBtn").addEventListener("click",()=>{$("resetBox").classList.toggle("hidden");$("resetEmail").value=$("email").value.trim()});
+  $("saveNewPasswordBtn").addEventListener("click",async()=>{
+    const password=$("newPassword").value;
+    if(password.length<8){msg("loginStatus","Use at least 8 characters for your new password.",true);return}
+    const {error}=await client.auth.updateUser({password});
+    if(error){msg("loginStatus","Could not update password: "+error.message,true);return}
+    $("newPasswordBox").classList.add("hidden");$("newPassword").value="";
+    msg("loginStatus","Password updated. You can now sign in with your new password.",false);
+    await client.auth.signOut();
+  });
+  $("sendResetBtn").addEventListener("click",async()=>{
+    const email=$("resetEmail").value.trim();if(!email){msg("loginStatus","Enter your account email first.",true);return}
+    $("sendResetBtn").disabled=true;
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+    $("sendResetBtn").disabled=false;
+    if(error){msg("loginStatus","Password reset could not be sent: "+error.message,true);return}
+    msg("loginStatus","If this email belongs to an account, a password reset link has been sent. Check your inbox and spam folder.",false);
+  });
+  $("logoutBtn")?.addEventListener("click",async()=>{await client.auth.signOut();showLogin()});
+  $("topLogout").addEventListener("click",async()=>{await client.auth.signOut();showPublic()});
+  $("refreshBtn").addEventListener("click",loadApplications);$("refreshApps").addEventListener("click",loadApplications);$("overviewRefresh").addEventListener("click",loadApplications);
+  $("search").addEventListener("input",renderApplications);$("filter").addEventListener("change",renderApplications);
+  function setView(view){for(const v of ["overview","applications","access"])$(v+"View").classList.toggle("hidden",v!==view);document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===view))}
+  document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+  $("goApps").addEventListener("click",()=>setView("applications"));
+  client.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){$("appPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("resetBox").classList.add("hidden");$("newPasswordBox").classList.remove("hidden");msg("loginStatus","Enter a new password for your HR account.",false)}else if(!session){$("appPanel").classList.add("hidden");$("topLogout").classList.add("hidden");if(requestedPage === "hr")showHrLogin();else if(requestedPage === "mr")showMrPage();else showPublic()}});
+  (async()=>{const {data:{session}}=await client.auth.getSession();if(session)await authorizeAndEnter(session.user);else if(requestedPage === "hr") showHrLogin(); else if(requestedPage === "mr") showMrPage(); else showPublic()})();
+})();
+</script>
+</body>
+</html>
