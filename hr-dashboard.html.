@@ -1,1 +1,326 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Random Supermarket | HR Command Center</title>
+<style>
+:root {
+  --bg:#07111f;
+  --panel:#10243b;
+  --blue:#168cff;
+  --cyan:#25d9ff;
+  --text:#eff7ff;
+  --muted:#91a9c2;
+  --border:rgba(110,180,255,.18);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(ellipse at top right,#153d68,var(--bg) 55%);
+  color:var(--text);font-family:Arial,sans-serif;min-height:100vh
+}
+header{
+  padding:20px 5%;display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid var(--border);
+  background:#071321eF;position:sticky;top:0;z-index:5
+}
+.brand{font-size:19px;font-weight:900}
+.brand span{color:var(--cyan)}
+.header-right{font-size:11px;color:var(--muted)}
+main{max-width:1450px;margin:auto;padding:32px 5%}
+.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;font-weight:bold}
+h1{font-size:32px;margin:10px 0}
+.subtitle{color:var(--muted);font-size:14px}
+.profile{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.role{padding:9px 14px;border-radius:30px;background:#25d9ff16;border:1px solid #25d9ff55;color:var(--cyan);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:25px 0}
+.stat,.panel{
+  background:linear-gradient(145deg,#142b46,#0b1b2e);
+  border:1px solid var(--border);border-radius:16px;
+  box-shadow:0 12px 35px #0003
+}
+.stat{padding:20px}
+.stat-label{color:var(--muted);font-size:12px}
+.stat-number{font-size:30px;font-weight:800;margin-top:10px}
+.stat small{color:var(--cyan);font-size:11px}
+.panel{padding:22px;margin-top:20px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h2{font-size:17px;margin:0}
+input,select{
+  background:#08182a;color:white;border:1px solid var(--border);
+  padding:12px;border-radius:9px;outline:none
+}
+input:focus,select:focus{border-color:var(--cyan)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+#search{flex:1;min-width:180px}
+.applications{display:grid;gap:10px}
+.applicant{
+  padding:17px;border:1px solid var(--border);
+  background:#05142599;border-radius:12px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;flex-wrap:wrap
+}
+.applicant:hover{border-color:#25d9ff88}
+.applicant-name{font-weight:bold}
+.applicant-meta{font-size:12px;color:var(--muted);margin-top:6px}
+.status{font-size:11px;padding:6px 10px;border-radius:30px;background:#91a9c220;color:#c5d8ed}
+.status.accepted{color:#6fffc1;background:#0c4837}
+.status.rejected{color:#ff9292;background:#4a202a}
+.status.under_review{color:#ffd47c;background:#493b1c}
+button{
+  border:0;border-radius:8px;padding:10px 14px;
+  color:white;background:#147ce0;font-weight:bold;cursor:pointer
+}
+button:hover{filter:brightness(1.2)}
+button.secondary{background:#243b55}
+button.danger{background:#963d4c}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#details{display:none;margin-top:18px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail{background:#05142599;padding:14px;border-radius:10px;border:1px solid var(--border);overflow-wrap:anywhere}
+.detail-label{color:var(--cyan);font-size:11px;margin-bottom:8px}
+.detail-value{white-space:pre-wrap;font-size:13px;line-height:1.6}
+#message{margin:15px 0;color:var(--muted);font-size:13px}
+.empty{padding:35px;text-align:center;color:var(--muted)}
+footer{text-align:center;padding:30px;color:#7189a2;font-size:11px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){
+ main{padding:24px 4%}h1{font-size:25px}
+ .detail-grid{grid-template-columns:1fr}
+ header{padding:16px 4%}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">RANDOM <span>SUPERMARKET</span></div>
+  <div class="header-right">HR COMMAND CENTER · SECURE PORTAL</div>
+</header>
+
+<main>
+  <div class="profile">
+    <div>
+      <div class="eyebrow">STAFFING OPERATIONS / CONTROL PANEL</div>
+      <h1>HR Command Center</h1>
+      <div class="subtitle">Manage recruitment, inspect submissions and review applicants.</div>
+    </div>
+    <div class="role" id="role">VERIFYING ACCESS...</div>
+  </div>
+
+  <section class="stats">
+    <div class="stat"><div class="stat-label">TOTAL APPLICANTS</div><div class="stat-number" id="total">—</div><small>All submissions</small></div>
+    <div class="stat"><div class="stat-label">PENDING</div><div class="stat-number" id="pending">—</div><small>Awaiting review</small></div>
+    <div class="stat"><div class="stat-label">UNDER REVIEW</div><div class="stat-number" id="review">—</div><small>Being inspected</small></div>
+    <div class="stat"><div class="stat-label">DECIDED</div><div class="stat-number" id="decided">—</div><small>Accepted or rejected</small></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Recruitment Overview</h2>
+      <button class="secondary" id="refresh">↻ Refresh</button>
+    </div>
+    <div class="controls">
+      <input id="search" placeholder="Search Roblox or Discord username...">
+      <select id="filter">
+        <option value="all">All statuses</option>
+        <option value="pending">Pending</option>
+        <option value="under_review">Under review</option>
+        <option value="accepted">Accepted</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+    <div id="message">Connecting to secure HR services...</div>
+    <div class="applications" id="applications"></div>
+  </section>
+
+  <section class="panel" id="details">
+    <div class="panel-heading">
+      <h2>Applicant Inspection</h2>
+      <button class="secondary" id="close">Close</button>
+    </div>
+    <div class="detail-grid" id="detailGrid"></div>
+    <div class="controls">
+      <button data-status="under_review">Mark Under Review</button>
+      <button data-status="accepted">Accept Applicant</button>
+      <button class="danger" data-status="rejected">Reject Applicant</button>
+      <button class="secondary" data-status="pending">Return to Pending</button>
+    </div>
+  </section>
+</main>
+
+<footer>RANDOM SUPERMARKET · STAFFING DEPARTMENT · INTERNAL HR SYSTEM</footer>
+
+<script>
+const API = "/api/roblox/hr-dashboard";
+let applications = [];
+let selected = null;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function prettyStatus(status) {
+  return String(status || "pending")
+    .replaceAll("_"," ")
+    .replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+async function request(options = {}) {
+  const response = await fetch(API,{
+    credentials:"same-origin",
+    cache:"no-store",
+    ...options,
+    headers:{
+      "Content-Type":"application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(()=>({}));
+
+  if(response.status === 401){
+    alert("Please sign in with Roblox first.");
+    location.href="/";
+    throw new Error("Authentication required.");
+  }
+
+  if(response.status === 403){
+    document.body.innerHTML =
+      "<main><h1>Access Denied</h1><p>Your Roblox role is not authorized for this dashboard.</p><a href='/'>Return to portal</a></main>";
+    throw new Error("Access denied.");
+  }
+
+  if(!response.ok) throw new Error(data.error || "Request failed.");
+  return data;
+}
+
+async function loadApplications(){
+  $("message").textContent="Loading applications...";
+
+  try{
+    const data=await request();
+
+    applications=Array.isArray(data.applications)?data.applications:[];
+    $("role").textContent=(data.role || "HR STAFF").toUpperCase();
+    $("message").textContent="HR data successfully synchronized.";
+    updateStats();
+    render();
+  }catch(error){
+    $("message").textContent=error.message;
+  }
+}
+
+function updateStats(){
+  $("total").textContent=applications.length;
+  $("pending").textContent=applications.filter(a=>a.status==="pending").length;
+  $("review").textContent=applications.filter(a=>a.status==="under_review").length;
+  $("decided").textContent=applications.filter(a=>["accepted","rejected"].includes(a.status)).length;
+}
+
+function render(){
+  const query=$("search").value.toLowerCase();
+  const filter=$("filter").value;
+
+  const filtered=applications.filter(a=>{
+    const matches=
+      String(a.roblox_username||"").toLowerCase().includes(query)||
+      String(a.discord_username||"").toLowerCase().includes(query);
+
+    return matches&&(filter==="all"||a.status===filter);
+  });
+
+  $("applications").innerHTML=filtered.length
+    ?filtered.map((a,index)=>`
+      <div class="applicant">
+        <div>
+          <div class="applicant-name">${escapeHTML(a.roblox_username||"Unknown Roblox user")}</div>
+          <div class="applicant-meta">Discord: ${escapeHTML(a.discord_username||"Not provided")} · ${escapeHTML(a.application_type||"Application")}</div>
+          <div class="applicant-meta">${escapeHTML(a.created_at?new Date(a.created_at).toLocaleString():"Date unavailable")}</div>
+        </div>
+        <div class="actions">
+          <span class="status ${escapeHTML(a.status)}">${escapeHTML(prettyStatus(a.status))}</span>
+          <button data-index="${index}">Inspect</button>
+        </div>
+      </div>`).join("")
+    :'<div class="empty">No applicants found.</div>';
+
+  $("applications").querySelectorAll("[data-index]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const app=filtered[Number(button.dataset.index)];
+      if(app) inspect(app);
+    });
+  });
+}
+
+function inspect(app){
+  selected=app;
+
+  const fields=[
+    ["Roblox Username",app.roblox_username],
+    ["Roblox User ID",app.roblox_user_id],
+    ["Discord Username",app.discord_username],
+    ["Discord ID",app.discord_id],
+    ["Application Type",app.application_type],
+    ["Experience",app.experience],
+    ["Motivation",app.motivation],
+    ["Goals and Additional Answers",app.goals],
+    ["Current Status",prettyStatus(app.status)]
+  ];
+
+  $("detailGrid").innerHTML=fields.map(([label,value])=>`
+    <div class="detail">
+      <div class="detail-label">${escapeHTML(label)}</div>
+      <div class="detail-value">${escapeHTML(value||"Not provided")}</div>
+    </div>`).join("");
+
+  $("details").style.display="block";
+  $("details").scrollIntoView({behavior:"smooth"});
+}
+
+async function changeStatus(status){
+  if(!selected)return;
+
+  if(!confirm(`Change this applicant's status to ${prettyStatus(status)}?`))return;
+
+  const buttons=document.querySelectorAll("[data-status]");
+  buttons.forEach(b=>b.disabled=true);
+
+  try{
+    await request({
+      method:"PATCH",
+      body:JSON.stringify({id:selected.id,status})
+    });
+
+    $("details").style.display="none";
+    selected=null;
+    $("message").textContent="Application status updated.";
+    await loadApplications();
+  }catch(error){
+    $("message").textContent=error.message;
+  }finally{
+    buttons.forEach(b=>b.disabled=false);
+  }
+}
+
+$("search").addEventListener("input",render);
+$("filter").addEventListener("change",render);
+$("refresh").addEventListener("click",loadApplications);
+$("close").addEventListener("click",()=>{
+  $("details").style.display="none";
+  selected=null;
+});
+
+document.querySelectorAll("[data-status]").forEach(button=>{
+  button.addEventListener("click",()=>changeStatus(button.dataset.status));
+});
+
+loadApplications();
+</script>
+</body>
+</html>
