@@ -2,98 +2,147 @@
 const crypto = require("crypto");
 
 function parseCookies(header = "") {
-  return Object.fromEntries(
-    header.split(";").map(part => {
-      const index = part.indexOf("=");
-      if (index < 0) return ["", ""];
-      return [
-        part.slice(0, index).trim(),
-        decodeURIComponent(part.slice(index + 1).trim())
-      ];
-    }).filter(([key]) => key)
-  );
+  const cookies = {};
+
+  for (const part of header.split(";")) {
+    const index = part.indexOf("=");
+    if (index < 0) continue;
+
+    const key = part.slice(0, index).trim();
+    try {
+      cookies[key] = decodeURIComponent(
+        part.slice(index + 1).trim()
+      );
+    } catch {
+      cookies[key] = "";
+    }
+  }
+
+  return cookies;
 }
 
-function getVerifiedUser(req, secret) {
-  const token = parseCookies(req.headers.cookie || "").rs_roblox_session;
+function getVerifiedUser(req) {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) return null;
+
+  const token = parseCookies(
+    req.headers.cookie || ""
+  ).rs_roblox_session;
+
   if (!token) return null;
 
-  const [payload, signature] = token.split(".");
-  if (!payload || !signature) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
 
-  const expected = crypto.createHmac("sha256", secret)
+  const [payload, signature] = parts;
+
+  const expected = crypto
+    .createHmac("sha256", secret)
     .update(payload)
     .digest("base64url");
 
-  const a = Buffer.from(signature);
-  const b = Buffer.from(expected);
+  const actualBuffer = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expected);
 
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+  if (
+    actualBuffer.length !== expectedBuffer.length ||
+    !crypto.timingSafeEqual(actualBuffer, expectedBuffer)
+  ) {
     return null;
   }
 
   try {
-    const data = JSON.parse(Buffer.from(payload, "base64url").toString());
-    if (!data.exp || data.exp < Math.floor(Date.now() / 1000)) return null;
-    return data.user;
+    const data = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8")
+    );
+
+    if (
+      !data.exp ||
+      data.exp < Math.floor(Date.now() / 1000)
+    ) {
+      return null;
+    }
+
+    return data.user || null;
   } catch {
     return null;
   }
 }
 
 module.exports = async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Vary", "Cookie");
+
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      error: "Method not allowed."
+    });
   }
 
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) {
-    return res.status(500).json({ error: "Server is not configured." });
-  }
+  const user = getVerifiedUser(req);
 
-  const user = getVerifiedUser(req, secret);
   if (!user) {
-    return res.status(401).json({ authenticated: false });
+    return res.status(401).json({
+      authenticated: false,
+      error: "Please sign in with Roblox first."
+    });
   }
 
   const userId = String(user.id || user.sub || "");
+
   if (!userId) {
-    return res.status(400).json({ error: "Roblox user ID is missing." });
+    return res.status(400).json({
+      error: "Roblox user ID is missing."
+    });
   }
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!url || !key) {
-    return res.status(500).json({ error: "Application service is not configured." });
+  if (!supabaseUrl || !serviceKey) {
+    return res.status(500).json({
+      error: "Application service is not configured."
+    });
   }
+
+  const baseUrl = supabaseUrl.replace(/\/+$/, "");
 
   try {
     const response = await fetch(
-      `${url}/rest/v1/applications?roblox_user_id=eq.${encodeURIComponent(userId)}&select=id,status,application_type,created_at&limit=1`,
+      `${baseUrl}/rest/v1/applications?roblox_user_id=eq.${encodeURIComponent(userId)}&select=*&order=created_at.desc&limit=100`,
       {
         headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`
         }
       }
     );
 
     if (!response.ok) {
-      console.error("Supabase status error:", await response.text());
-      return res.status(500).json({ error: "Unable to check application status." });
+      console.error(
+        "Application history error:",
+        await response.text()
+      );
+
+      return res.status(502).json({
+        error: "Unable to load your application history."
+      });
     }
 
     const applications = await response.json();
 
     return res.status(200).json({
       authenticated: true,
-      hasApplied: applications.length > 0,
-      application: applications[0] || null
+      robloxUserId: userId,
+      applications
     });
+
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: "Something went wrong." });
+    console.error("Application history error:", error);
+
+    return res.status(500).json({
+      error: "Something went wrong while loading applications."
+    });
   }
 };
