@@ -484,9 +484,7 @@ function getUserId(user) {
 
 function renderUser(user) {
  verifiedUser = user;
- show('applyPanel');
- checkHRAccess();
-}
+ 
  const username = getUsername(user);
  const userId = getUserId(user);
 
@@ -560,7 +558,8 @@ function openForm(type) {
 }
 
 function backToChoices() {
- show('applyPanel');
+  show('applyPanel');
+ checkHRAccess();
 }
 
 function updateProgress() {
