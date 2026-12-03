@@ -141,7 +141,7 @@ module.exports = async function handler(req, res) {
       `rs_roblox_session=${session}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=21600`
     );
 
-    return res.redirect(302, new URL("/", APP_BASE_URL).toString());
+    return res.redirect(302, "/");
 
   } catch (err) {
     console.error("Roblox callback error:", err.message);
