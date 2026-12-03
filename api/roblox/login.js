@@ -1,11 +1,25 @@
 
 const crypto = require("crypto");
 
-function base64url(buffer) {
-  return buffer.toString("base64")
-    .replace(/=/g, "")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_");
+function base64url(value) {
+  return Buffer.from(value).toString("base64url");
+}
+
+function encryptState(data, secret) {
+  const iv = crypto.randomBytes(12);
+  const key = crypto.createHash("sha256").update(secret).digest();
+  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+
+  const encrypted = Buffer.concat([
+    cipher.update(JSON.stringify(data)),
+    cipher.final()
+  ]);
+
+  return [
+    base64url(iv),
+    base64url(cipher.getAuthTag()),
+    base64url(encrypted)
+  ].join(".");
 }
 
 module.exports = async function handler(req, res) {
@@ -14,30 +28,31 @@ module.exports = async function handler(req, res) {
     return res.status(405).send("Method not allowed");
   }
 
-  const clientId = process.env.ROBLOX_CLIENT_ID;
-  const redirectUri = process.env.ROBLOX_REDIRECT_URI;
+  const {
+    ROBLOX_CLIENT_ID,
+    ROBLOX_REDIRECT_URI,
+    SESSION_SECRET
+  } = process.env;
 
-  if (!clientId || !redirectUri) {
-    return res.status(500).send("Roblox OAuth is not configured.");
+  if (!ROBLOX_CLIENT_ID || !ROBLOX_REDIRECT_URI || !SESSION_SECRET) {
+    return res.status(500).send("OAuth configuration is incomplete.");
   }
 
-  const state = base64url(crypto.randomBytes(32));
-  const verifier = base64url(crypto.randomBytes(48));
+  const verifier = base64url(crypto.randomBytes(32));
   const challenge = base64url(
     crypto.createHash("sha256").update(verifier).digest()
   );
 
-  const cookie = "Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600";
-
-  res.setHeader("Set-Cookie", [
-    `roblox_oauth_state=${state}; ${cookie}`,
-    `roblox_pkce_verifier=${verifier}; ${cookie}`
-  ]);
+  const state = encryptState({
+    verifier,
+    nonce: base64url(crypto.randomBytes(24)),
+    exp: Date.now() + 600000
+  }, SESSION_SECRET);
 
   const url = new URL("https://apis.roblox.com/oauth/v1/authorize");
 
-  url.searchParams.set("client_id", clientId);
-  url.searchParams.set("redirect_uri", redirectUri);
+  url.searchParams.set("client_id", ROBLOX_CLIENT_ID);
+  url.searchParams.set("redirect_uri", ROBLOX_REDIRECT_URI);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("scope", "openid profile");
   url.searchParams.set("state", state);
