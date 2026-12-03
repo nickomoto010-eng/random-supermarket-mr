@@ -380,7 +380,15 @@ textarea {min-height:95px;resize:vertical}
   </div>
  </div>
 
- <div class="status" id="applyStatus"></div>
+ <div class="choice hidden" id="hrAccessPanel" style="margin-top:16px;border-color:#2874a5">
+  <h4>HR Dashboard</h4>
+  <p>Authorized staffing and leadership members can review and manage MR applications.</p>
+  <button type="button" onclick="location.href='/hr-dashboard.html'">
+    Open HR Dashboard
+  </button>
+</div>
+
+<div class="status" id="applyStatus"></div>
  <div class="form-actions">
   <button class="secondary" onclick="logout()">Disconnect Roblox</button>
  </div>
