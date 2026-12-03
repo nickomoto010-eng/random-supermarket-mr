@@ -1,4 +1,3 @@
-
 const crypto = require("crypto");
 
 function parseCookies(header = "") {
@@ -55,7 +54,7 @@ module.exports = async function handler(req, res) {
   const { code, state, error } = req.query || {};
 
   if (error) {
-    console.error("Roblox authorization failed.");
+    console.error("Roblox OAuth authorization failed.");
     return fail("Roblox sign-in was cancelled or denied.");
   }
 
