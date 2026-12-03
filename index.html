@@ -749,13 +749,13 @@ $('applicationForm').addEventListener('submit', async e => {
   setStatus('submitStatus', 'Submitting your application…');
 
   const extraAnswers = selectedType === 'experienced'
-    ? ''
-    : [
-        'Q3 — Suitable qualities: ' + $('suitability').value.trim(),
-        'Q4 — Handling rule violations: ' + $('handling').value.trim(),
-        'Q5 — Contributions: ' + $('contribution').value.trim(),
-        'Q6 — Availability: ' + $('availability').value.trim()
-      ].join('\n\n');
+  ? 'Not applicable — experienced applications have two questions.'
+  : [
+      'Q3 — Suitable qualities: ' + $('suitability').value.trim(),
+      'Q4 — Handling rule violations: ' + $('handling').value.trim(),
+      'Q5 — Contributions: ' + $('contribution').value.trim(),
+      'Q6 — Availability: ' + $('availability').value.trim()
+    ].join('\n\n');
 
   const payload = {
     application_type: selectedType,
