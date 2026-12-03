@@ -498,7 +498,30 @@ function renderUser(user) {
   $('avatar').src = user.picture;
   $('formAvatar').src = user.picture;
  }
+async function checkHRAccess() {
+ const panel = $('hrAccessPanel');
+ if (!panel) return;
 
+ panel.classList.add('hidden');
+
+ try {
+  const response = await fetch('/api/roblox/hr-dashboard', {
+   method: 'GET',
+   credentials: 'include',
+   cache: 'no-store'
+  });
+
+  if (!response.ok) return;
+
+  const data = await response.json();
+
+  if (data && data.authorized === true) {
+   panel.classList.remove('hidden');
+  }
+ } catch (error) {
+  console.error('HR access check failed:', error);
+ }
+}
  show('applyPanel');
 }
 
