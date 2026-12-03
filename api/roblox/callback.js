@@ -1,23 +1,31 @@
+
 const crypto = require("crypto");
 
-function parseCookies(header = "") {
-  return Object.fromEntries(
-    header.split(";").map(part => {
-      const i = part.indexOf("=");
-      if (i < 0) return [part.trim(), ""];
-      return [
-        part.slice(0, i).trim(),
-        decodeURIComponent(part.slice(i + 1).trim())
-      ];
-    })
+function decryptState(state, secret) {
+  const parts = String(state).split(".");
+  if (parts.length !== 3) throw new Error("Invalid state");
+
+  const [iv, tag, encrypted] = parts;
+  const key = crypto.createHash("sha256").update(secret).digest();
+
+  const decipher = crypto.createDecipheriv(
+    "aes-256-gcm",
+    key,
+    Buffer.from(iv, "base64url")
   );
+
+  decipher.setAuthTag(Buffer.from(tag, "base64url"));
+
+  const decrypted = Buffer.concat([
+    decipher.update(Buffer.from(encrypted, "base64url")),
+    decipher.final()
+  ]);
+
+  return JSON.parse(decrypted.toString());
 }
 
 function base64url(value) {
-  return Buffer.from(value).toString("base64")
-    .replace(/=/g, "")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_");
+  return Buffer.from(value).toString("base64url");
 }
 
 function signedSession(user, secret) {
@@ -39,44 +47,10 @@ module.exports = async function handler(req, res) {
     return res.status(405).send("Method not allowed");
   }
 
-  const cookies = parseCookies(req.headers.cookie);
-
-  const clearCookies = [
-    "roblox_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
-    "roblox_pkce_verifier=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
-  ];
-
-  const fail = message => {
-    res.setHeader("Set-Cookie", clearCookies);
-    return res.status(400).send(message);
-  };
-
   const { code, state, error } = req.query || {};
 
-  if (error) {
-    console.error("Roblox OAuth authorization failed.");
-    return fail("Roblox sign-in was cancelled or denied.");
-  }
-
-  if (
-    !code ||
-    !state ||
-    state !== cookies.roblox_oauth_state ||
-    !cookies.roblox_pkce_verifier
-  ) {
-    console.error("Roblox OAuth state or PKCE check failed:", {
-      hasCode: Boolean(code),
-      hasState: Boolean(state),
-      hasStateCookie: Boolean(cookies.roblox_oauth_state),
-      stateMatches: Boolean(
-        state &&
-        cookies.roblox_oauth_state &&
-        state === cookies.roblox_oauth_state
-      ),
-      hasVerifierCookie: Boolean(cookies.roblox_pkce_verifier)
-    });
-
-    return fail("Roblox sign-in could not be verified. Please try again.");
+  if (error || !code || !state) {
+    return res.status(400).send("Roblox sign-in was cancelled or invalid.");
   }
 
   const {
@@ -87,20 +61,27 @@ module.exports = async function handler(req, res) {
     APP_BASE_URL
   } = process.env;
 
-  const missing = [
-    !ROBLOX_CLIENT_ID && "ROBLOX_CLIENT_ID",
-    !ROBLOX_CLIENT_SECRET && "ROBLOX_CLIENT_SECRET",
-    !ROBLOX_REDIRECT_URI && "ROBLOX_REDIRECT_URI",
-    !SESSION_SECRET && "SESSION_SECRET",
-    !APP_BASE_URL && "APP_BASE_URL"
-  ].filter(Boolean);
-
-  if (missing.length) {
-    console.error("Missing environment variables:", missing.join(", "));
-    return fail("Roblox sign-in is not fully configured.");
+  if (
+    !ROBLOX_CLIENT_ID ||
+    !ROBLOX_CLIENT_SECRET ||
+    !ROBLOX_REDIRECT_URI ||
+    !SESSION_SECRET ||
+    !APP_BASE_URL
+  ) {
+    return res.status(500).send("OAuth configuration is incomplete.");
   }
 
   try {
+    const oauthState = decryptState(state, SESSION_SECRET);
+
+    if (
+      !oauthState.verifier ||
+      !oauthState.exp ||
+      Date.now() > oauthState.exp
+    ) {
+      throw new Error("Expired or invalid OAuth state");
+    }
+
     const tokenResponse = await fetch(
       "https://apis.roblox.com/oauth/v1/token",
       {
@@ -114,7 +95,7 @@ module.exports = async function handler(req, res) {
           client_id: ROBLOX_CLIENT_ID,
           client_secret: ROBLOX_CLIENT_SECRET,
           redirect_uri: ROBLOX_REDIRECT_URI,
-          code_verifier: cookies.roblox_pkce_verifier
+          code_verifier: oauthState.verifier
         })
       }
     );
@@ -124,11 +105,10 @@ module.exports = async function handler(req, res) {
     if (!tokenResponse.ok || !tokenData.access_token) {
       console.error("Roblox token exchange failed:", {
         status: tokenResponse.status,
-        error: tokenData.error || "no_access_token",
-        description: tokenData.error_description || "No description"
+        error: tokenData.error || "unknown"
       });
 
-      return fail("Roblox token verification failed.");
+      return res.status(400).send("Roblox token verification failed.");
     }
 
     const profileResponse = await fetch(
@@ -143,12 +123,7 @@ module.exports = async function handler(req, res) {
     const profile = await profileResponse.json();
 
     if (!profileResponse.ok || !profile.sub) {
-      console.error("Roblox profile request failed:", {
-        status: profileResponse.status,
-        error: profile.error || "missing_user_id"
-      });
-
-      return fail("Roblox profile verification failed.");
+      return res.status(400).send("Roblox profile verification failed.");
     }
 
     const user = {
@@ -162,22 +137,14 @@ module.exports = async function handler(req, res) {
 
     const session = signedSession(user, SESSION_SECRET);
 
-    res.setHeader("Set-Cookie", [
-      ...clearCookies,
+    res.setHeader("Set-Cookie",
       `rs_roblox_session=${session}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=21600`
-    ]);
-
-    return res.redirect(
-      302,
-      new URL("/", APP_BASE_URL).toString()
     );
+
+    return res.redirect(302, new URL("/", APP_BASE_URL).toString());
 
   } catch (err) {
-    console.error(
-      "Roblox OAuth callback error:",
-      err && err.message ? err.message : "unknown error"
-    );
-
-    return fail("An error occurred during Roblox verification.");
+    console.error("Roblox callback error:", err.message);
+    return res.status(400).send("Roblox sign-in could not be verified.");
   }
 };
