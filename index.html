@@ -623,7 +623,43 @@ $('applicationForm').addEventListener('submit',async e => {
  }
 });
 
-checkSession();
+
+async function initializePortal() {
+  const verifyBtn = document.getElementById('verifyBtn');
+
+  try {
+    const response = await fetch('/api/roblox/me', {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store'
+    });
+
+    if (!response.ok) {
+      show('verifyPanel');
+      return;
+    }
+
+    const data = await response.json();
+
+    if (data.authenticated && data.user) {
+      renderUser(data.user);
+      return;
+    }
+
+    show('verifyPanel');
+
+  } catch (error) {
+    console.error('Portal session check failed:', error);
+    show('verifyPanel');
+  } finally {
+    if (verifyBtn) {
+      verifyBtn.disabled = false;
+    }
+  }
+}
+
+initializePortal();
+
 </script>
 </body>
 </html>
