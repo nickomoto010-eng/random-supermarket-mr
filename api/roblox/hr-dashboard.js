@@ -16,13 +16,6 @@ const ALLOWED_ROLES = [
   "Chairman"
 ];
 
-const ALLOWED_STATUSES = [
-  "pending",
-  "under_review",
-  "accepted",
-  "rejected"
-];
-
 function parseCookies(header = "") {
   const cookies = {};
 
@@ -104,19 +97,17 @@ async function verifyHR(userId) {
 
   const roleName = (membership.role?.name || "").trim();
 
-  const authorized = ALLOWED_ROLES.some(
+  return ALLOWED_ROLES.find(
     role => role.toLowerCase() === roleName.toLowerCase()
-  );
-
-  return authorized ? roleName : null;
+  ) || null;
 }
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Vary", "Cookie");
 
-  if (!["GET", "PATCH"].includes(req.method)) {
-    res.setHeader("Allow", "GET, PATCH");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
     return res.status(405).json({
       error: "Method not allowed."
     });
@@ -133,6 +124,7 @@ module.exports = async function handler(req, res) {
   }
 
   const cookies = parseCookies(req.headers.cookie);
+
   const user = verifySession(
     cookies.rs_roblox_session,
     secret
@@ -150,7 +142,7 @@ module.exports = async function handler(req, res) {
   try {
     role = await verifyHR(user.id);
   } catch (error) {
-    console.error("HR role verification:", error);
+    console.error("HR verification:", error);
 
     return res.status(502).json({
       authorized: false,
@@ -166,6 +158,7 @@ module.exports = async function handler(req, res) {
   }
 
   const baseUrl = supabaseUrl.replace(/\/+$/, "");
+
   const headers = {
     apikey: supabaseKey,
     Authorization: `Bearer ${supabaseKey}`,
@@ -173,74 +166,27 @@ module.exports = async function handler(req, res) {
   };
 
   try {
-    if (req.method === "GET") {
-      const response = await fetch(
-        `${baseUrl}/rest/v1/applications?select=*&order=created_at.desc&limit=200`,
-        { headers }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        console.error("Supabase read error:", data);
-
-        return res.status(502).json({
-          error: "Could not load applications."
-        });
-      }
-
-      return res.status(200).json({
-        authorized: true,
-        reviewer: user.name || user.preferred_username || "HR Member",
-        role,
-        applications: data
-      });
-    }
-
-    const { id, status } = req.body || {};
-
-    if (
-      id === undefined ||
-      id === null ||
-      String(id).trim() === "" ||
-      !ALLOWED_STATUSES.includes(status)
-    ) {
-      return res.status(400).json({
-        error: "A valid application ID and status are required."
-      });
-    }
-
     const response = await fetch(
-      `${baseUrl}/rest/v1/applications?id=eq.${encodeURIComponent(String(id))}`,
-      {
-        method: "PATCH",
-        headers: {
-          ...headers,
-          Prefer: "return=representation"
-        },
-        body: JSON.stringify({ status })
-      }
+      `${baseUrl}/rest/v1/applications?select=*&order=created_at.desc&limit=200`,
+      { headers }
     );
 
-    const updated = await response.json();
+    const applications = await response.json();
 
     if (!response.ok) {
-      console.error("Supabase update error:", updated);
+      console.error("Supabase error:", applications);
 
       return res.status(502).json({
-        error: "Could not update the application."
-      });
-    }
-
-    if (!Array.isArray(updated) || updated.length === 0) {
-      return res.status(404).json({
-        error: "Application not found."
+        error: "Could not load applications."
       });
     }
 
     return res.status(200).json({
-      success: true,
-      application: updated[0]
+      authorized: true,
+      reviewer: user.name || user.preferred_username || "HR Member",
+      robloxUserId: String(user.id),
+      role,
+      applications
     });
 
   } catch (error) {
