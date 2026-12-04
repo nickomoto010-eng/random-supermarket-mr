@@ -2,6 +2,7 @@ const crypto = require("crypto");
 
 const GROUP_ID = 188626462;
 
+
 const ALLOWED_ROLES = [
   "Staffing Department",
   "Senior Executive Staffing",
@@ -13,8 +14,10 @@ const ALLOWED_ROLES = [
   "Vice President",
   "President",
   "Vice Chairman",
-  "Chairman"
+  "Chairman",
+  "Store Chairman"
 ];
+
 
 function parseCookies(header = "") {
   return Object.fromEntries(
