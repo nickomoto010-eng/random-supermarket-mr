@@ -1,49 +1,539 @@
+
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081321"><title>Random Supermarket | HR Command Center</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081321">
+<title>Random Supermarket | HR Command Center</title>
 <style>
 :root{color-scheme:dark;--bg:#07111f;--surface:#102239;--line:rgba(145,190,235,.16);--text:#f2f7ff;--muted:#9bb0c8;--cyan:#62e2ed;--blue:#70aaff;--green:#63e0b0;--amber:#ffd27d;--red:#ff899b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -10%,#1b4169,transparent 38%),linear-gradient(145deg,#07111f,#0a192a 65%,#07111f);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
-button,input,select,textarea{font:inherit}.top{padding:17px 4%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:#06101ddd;position:sticky;top:0;z-index:5}.brand{font-weight:950;letter-spacing:.12em}.brand span{color:var(--cyan)}.wrap{max-width:1350px;margin:auto;padding:30px 4%}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--cyan);font-weight:900}h1{font-size:36px;margin:9px 0}.muted,.small{color:var(--muted);font-size:12px}.pill{border:1px solid #62e2ed55;border-radius:99px;padding:9px 13px;color:var(--cyan);font-size:10px;font-weight:900}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.stat,.panel{background:linear-gradient(145deg,#142b46,#0b1b2e);border:1px solid var(--line);border-radius:15px;padding:18px}.stat b{display:block;font-size:29px;margin-top:8px}.panel{margin:15px 0}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h2{font-size:16px;margin:0}.controls{display:grid;grid-template-columns:1fr 170px 170px;gap:9px;margin:17px 0}.field{width:100%;background:#071728;color:white;border:1px solid var(--line);border-radius:9px;padding:11px;font-size:12px}.btn{border:0;border-radius:9px;padding:10px 13px;background:linear-gradient(110deg,#62dce8,#76aaff);color:#071522;font-size:11px;font-weight:850;cursor:pointer}.btn.alt{background:#203a56;color:#e5f0ff}.btn.good{background:#246b57;color:white}.btn.bad{background:#873e51;color:white}.btn:disabled{opacity:.5;cursor:not-allowed}.list{display:grid;gap:8px}.app{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#06182a;border:1px solid var(--line);border-radius:11px;padding:14px}.appname{font-weight:850;font-size:13px}.meta{font-size:10px;color:var(--muted);margin-top:5px}.tag{border-radius:99px;padding:6px 9px;font-size:9px;text-transform:uppercase;font-weight:900;background:#243b55}.tag.pending{color:var(--amber)}.tag.under_review{color:var(--blue)}.tag.accepted{color:var(--green)}.tag.rejected{color:var(--red)}.empty{padding:28px;text-align:center;color:var(--muted);font-size:12px}.detailgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}.detail{background:#061728;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere}.detail label{display:block;color:var(--cyan);font-size:9px;text-transform:uppercase;font-weight:900;margin-bottom:7px}.detail div{white-space:pre-wrap;font-size:12px;line-height:1.6}.wide{grid-column:1/-1}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}.tab.active{background:var(--cyan);color:#071522}.section{display:none;margin-top:15px}.section.active{display:block}.vote-summary{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.vote-chip{background:#0a1a2c;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:11px}.thread{display:grid;gap:9px;max-height:360px;overflow:auto;margin:12px 0}.msg{max-width:90%;padding:11px 13px;border-radius:12px;background:#132c46;border:1px solid var(--line)}.msg.applicant{margin-left:auto;background:#123b40}.msg small{display:block;color:var(--muted);font-size:9px;margin-bottom:6px}.msg p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:12px;line-height:1.5}.composer{display:grid;gap:8px}.composer textarea{min-height:75px;resize:vertical}.notes{display:grid;gap:8px}.note{padding:11px;border:1px solid var(--line);border-radius:9px;background:#081a2d;font-size:12px;white-space:pre-wrap}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}#notice{min-height:18px;margin:12px 0;font-size:11px;color:var(--muted)}.error{color:var(--red)!important}.success{color:var(--green)!important}
-@media(max-width:750px){.stats{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}}@media(max-width:520px){h1{font-size:28px}.wrap{padding:22px 4%}.stats{gap:8px}.stat{padding:13px}.stat b{font-size:24px}.detailgrid{grid-template-columns:1fr}.wide{grid-column:auto}.controls{grid-template-columns:1fr}.controls input{grid-column:auto}}
-</style></head><body>
-<header class="top"><div class="brand">RANDOM <span>SUPERMARKET</span></div><div class="small">SECURE HR WORKSPACE</div></header>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% -10%,#1b4169,transparent 38%),linear-gradient(145deg,#07111f,#0a192a 65%,#07111f);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+.top{padding:17px 4%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:#06101ddd;position:sticky;top:0;z-index:5}
+.brand{font-weight:950;letter-spacing:.12em}.brand span{color:var(--cyan)}
+.wrap{max-width:1350px;margin:auto;padding:30px 4%}
+.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--cyan);font-weight:900}
+h1{font-size:36px;margin:9px 0}
+.muted,.small{color:var(--muted);font-size:12px}
+.pill{border:1px solid #62e2ed55;border-radius:99px;padding:9px 13px;color:var(--cyan);font-size:10px;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stat,.panel{background:linear-gradient(145deg,#142b46,#0b1b2e);border:1px solid var(--line);border-radius:15px;padding:18px}
+.stat b{display:block;font-size:29px;margin-top:8px}
+.panel{margin:15px 0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h2{font-size:16px;margin:0}
+.controls{display:grid;grid-template-columns:1fr 170px 170px;gap:9px;margin:17px 0}
+.field{width:100%;background:#071728;color:white;border:1px solid var(--line);border-radius:9px;padding:11px;font-size:12px}
+.btn{border:0;border-radius:9px;padding:10px 13px;background:linear-gradient(110deg,#62dce8,#76aaff);color:#071522;font-size:11px;font-weight:850;cursor:pointer}
+.btn.alt{background:#203a56;color:#e5f0ff}
+.btn.good{background:#246b57;color:white}
+.btn.bad{background:#873e51;color:white}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.list{display:grid;gap:8px}
+.app{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#06182a;border:1px solid var(--line);border-radius:11px;padding:14px}
+.appname{font-weight:850;font-size:13px}
+.meta{font-size:10px;color:var(--muted);margin-top:5px}
+.tag{border-radius:99px;padding:6px 9px;font-size:9px;text-transform:uppercase;font-weight:900;background:#243b55}
+.tag.pending{color:var(--amber)}.tag.under_review{color:var(--blue)}.tag.accepted{color:var(--green)}.tag.rejected{color:var(--red)}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:12px}
+.detailgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}
+.detail{background:#061728;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.detail label{display:block;color:var(--cyan);font-size:9px;text-transform:uppercase;font-weight:900;margin-bottom:7px}
+.detail div{white-space:pre-wrap;font-size:12px;line-height:1.6}
+.wide{grid-column:1/-1}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}
+.tab.active{background:var(--cyan);color:#071522}
+.section{display:none;margin-top:15px}
+.section.active{display:block}
+.vote-summary{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.vote-chip{background:#0a1a2c;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:11px}
+.thread{display:grid;gap:9px;max-height:360px;overflow:auto;margin:12px 0}
+.msg{max-width:90%;padding:11px 13px;border-radius:12px;background:#132c46;border:1px solid var(--line)}
+.msg.applicant{margin-left:auto;background:#123b40}
+.msg small{display:block;color:var(--muted);font-size:9px;margin-bottom:6px}
+.msg p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:12px;line-height:1.5}
+.composer{display:grid;gap:8px}
+.composer textarea{min-height:75px;resize:vertical}
+.notes{display:grid;gap:8px}
+.note{padding:11px;border:1px solid var(--line);border-radius:9px;background:#081a2d;font-size:12px;white-space:pre-wrap}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+#notice{min-height:18px;margin:12px 0;font-size:11px;color:var(--muted)}
+.error{color:var(--red)!important}.success{color:var(--green)!important}
+@media(max-width:750px){.stats{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr 1fr}.controls input{grid-column:1/-1}}
+@media(max-width:520px){h1{font-size:28px}.wrap{padding:22px 4%}.stats{gap:8px}.stat{padding:13px}.stat b{font-size:24px}.detailgrid{grid-template-columns:1fr}.wide{grid-column:auto}.controls{grid-template-columns:1fr}.controls input{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand">RANDOM <span>SUPERMARKET</span></div>
+<div class="small">SECURE HR WORKSPACE</div>
+</header>
+
 <main class="wrap">
-<div class="head"><div><div class="eyebrow">STAFFING OPERATIONS / LEADERSHIP REVIEW</div><h1>HR Command Center</h1><div class="muted">Recruitment decisions, applicant communication and internal review.</div></div><div class="pill" id="role">VERIFYING ACCESS</div></div>
-<div class="actions"><button class="btn" id="refresh">↻ Refresh</button><button class="btn alt" id="export">↓ Export CSV</button><span class="small" id="sync">Not synchronized</span></div>
-<div class="stats"><div class="stat"><span class="small">TOTAL APPLICANTS</span><b id="total">—</b></div><div class="stat"><span class="small">PENDING</span><b id="pending">—</b></div><div class="stat"><span class="small">UNDER REVIEW</span><b id="review">—</b></div><div class="stat"><span class="small">DECIDED</span><b id="decided">—</b></div></div>
-<section class="panel"><div class="head"><h2>Applications</h2><span class="small" id="count">0 results</span></div>
-<div class="controls"><input class="field" id="search" placeholder="Search Roblox / Discord username or ID"><select class="field" id="filter"><option value="all">All statuses</option><option value="pending">Pending</option><option value="under_review">Under review</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option></select><select class="field" id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Username A–Z</option></select></div>
-<div id="notice" role="status" aria-live="polite">Loading…</div><div class="list" id="list"></div></section>
-<section class="panel" id="profile" hidden><div class="head"><div><h2 id="appTitle">Applicant Review</h2><div class="small" id="appMeta"></div></div><button class="btn alt" id="close">Close</button></div>
+<div class="head">
+<div>
+<div class="eyebrow">STAFFING OPERATIONS / LEADERSHIP REVIEW</div>
+<h1>HR Command Center</h1>
+<div class="muted">Recruitment decisions, applicant communication and internal review.</div>
+</div>
+<div class="pill" id="role">VERIFYING ACCESS</div>
+</div>
+
+<div class="actions">
+<button class="btn" id="refresh">↻ Refresh</button>
+<button class="btn alt" id="export">↓ Export CSV</button>
+<span class="small" id="sync">Not synchronized</span>
+</div>
+
+<div class="stats">
+<div class="stat"><span class="small">TOTAL APPLICANTS</span><b id="total">—</b></div>
+<div class="stat"><span class="small">PENDING</span><b id="pending">—</b></div>
+<div class="stat"><span class="small">UNDER REVIEW</span><b id="review">—</b></div>
+<div class="stat"><span class="small">DECIDED</span><b id="decided">—</b></div>
+</div>
+
+<section class="panel">
+<div class="head"><h2>Applications</h2><span class="small" id="count">0 results</span></div>
+<div class="controls">
+<input class="field" id="search" placeholder="Search Roblox / Discord username or ID">
+<select class="field" id="filter">
+<option value="all">All statuses</option>
+<option value="pending">Pending</option>
+<option value="under_review">Under review</option>
+<option value="accepted">Accepted</option>
+<option value="rejected">Rejected</option>
+</select>
+<select class="field" id="sort">
+<option value="new">Newest first</option>
+<option value="old">Oldest first</option>
+<option value="name">Username A–Z</option>
+</select>
+</div>
+<div id="notice" role="status" aria-live="polite">Loading…</div>
+<div class="list" id="list"></div>
+</section>
+
+<section class="panel" id="profile" hidden>
+<div class="head">
+<div>
+<h2 id="appTitle">Applicant Review</h2>
+<div class="small" id="appMeta"></div>
+</div>
+<button class="btn alt" id="close">Close</button>
+</div>
+
 <div class="detailgrid" id="answers"></div>
-<div class="tabs"><button class="btn alt tab active" data-tab="voting">Voting</button><button class="btn alt tab" data-tab="messages">Messages</button><button class="btn alt tab" data-tab="notes">Internal notes</button><button class="btn alt tab" data-tab="audit">Decision history</button></div>
-<div class="section active" id="voting"><h2>Leadership & HR vote</h2><p class="muted">Standard HR decisions require three unique eligible HR votes. Staffing Lead and above may decide with one vote.</p><div class="vote-summary" id="voteSummary"></div><div class="list" id="votes"></div><div class="actions"><button class="btn good" id="approve">✓ Vote to approve</button><button class="btn bad" id="reject">✕ Vote to reject</button></div><p class="small" id="voteHint"></p></div>
-<div class="section" id="messages"><h2>Applicant conversation</h2><p class="muted">Messages sent here are visible to the applicant in their portal.</p><div class="thread" id="thread"></div><div class="composer"><textarea class="field" id="messageText" maxlength="3000" placeholder="Write a message to the applicant…"></textarea><button class="btn" id="sendMessage">Send message</button></div></div>
-<div class="section" id="notes"><h2>Private HR notes</h2><p class="muted">Internal notes are only shown to authorized HR members.</p><div class="notes" id="noteList"></div><div class="composer" style="margin-top:10px"><textarea class="field" id="noteText" maxlength="3000" placeholder="Add an internal note…"></textarea><button class="btn" id="addNote">Save internal note</button></div></div>
-<div class="section" id="audit"><h2>Decision & activity history</h2><div class="notes" id="auditList"></div></div>
-</section></main>
+
+<div class="tabs">
+<button class="btn alt tab active" data-tab="voting">Voting</button>
+<button class="btn alt tab" data-tab="messages">Messages</button>
+<button class="btn alt tab" data-tab="notes">Internal notes</button>
+<button class="btn alt tab" data-tab="audit">Decision history</button>
+</div>
+
+<div class="section active" id="voting">
+<h2>Leadership & HR vote</h2>
+<p class="muted">Standard HR decisions require three unique eligible HR votes. Staffing Lead and above may decide with one vote.</p>
+<div class="vote-summary" id="voteSummary"></div>
+<div class="list" id="votes"></div>
+<div class="actions">
+<button class="btn good" id="approve">✓ Vote to approve</button>
+<button class="btn bad" id="reject">✕ Vote to reject</button>
+</div>
+<p class="small" id="voteHint"></p>
+</div>
+
+<div class="section" id="messages">
+<h2>Applicant conversation</h2>
+<p class="muted">Messages sent here are visible to the applicant in their portal.</p>
+<div class="thread" id="thread"></div>
+<div class="composer">
+<textarea class="field" id="messageText" maxlength="3000" placeholder="Write a message to the applicant…"></textarea>
+<button class="btn" id="sendMessage">Send message</button>
+</div>
+</div>
+
+<div class="section" id="notes">
+<h2>Private HR notes</h2>
+<p class="muted">Internal notes are only shown to authorized HR members.</p>
+<div class="notes" id="noteList"></div>
+<div class="composer" style="margin-top:10px">
+<textarea class="field" id="noteText" maxlength="3000" placeholder="Add an internal note…"></textarea>
+<button class="btn" id="addNote">Save internal note</button>
+</div>
+</div>
+
+<div class="section" id="audit">
+<h2>Decision & activity history</h2>
+<div class="notes" id="auditList"></div>
+</div>
+</section>
+</main>
+
 <script>
 "use strict";
-const API="/api/roblox/hr-dashboard",WORK="/api/roblox/hr-workflow";
+
+const API="/api/roblox/hr-dashboard";
+const WORK="/api/roblox/hr-workflow";
 const state={apps:[],selected:null,workflow:null,role:"",busy:false};
 const $=id=>document.getElementById(id);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function notice(t,k=""){ $("notice").textContent=t;$("notice").className=k; }
-function pretty(s){return String(s||"pending").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());}
-async function request(url,opts={}){const r=await fetch(url,{credentials:"same-origin",cache:"no-store",...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(r.status===401){location.href="/";throw Error("Sign in again.");}if(r.status===403)throw Error(d.error||"Access denied.");if(!r.ok)throw Error(d.error||"Request failed.");return d;}
-async function load(){if(state.busy)return;state.busy=true;$("refresh").disabled=true;notice("Synchronizing applications…");try{const d=await request(API);state.apps=Array.isArray(d.applications)?d.applications:[];state.role=d.role||"HR STAFF";$("role").textContent=state.role.toUpperCase();stats();render();$("sync").textContent="Synced "+new Date().toLocaleTimeString();notice("Applications synchronized.","success");}catch(e){notice(e.message,"error");}finally{state.busy=false;$("refresh").disabled=false;}}
-function stats(){$("total").textContent=state.apps.length;$("pending").textContent=state.apps.filter(a=>(a.status||"pending")==="pending").length;$("review").textContent=state.apps.filter(a=>a.status==="under_review").length;$("decided").textContent=state.apps.filter(a=>["accepted","rejected"].includes(a.status)).length;}
-function filtered(){const q=$("search").value.trim().toLowerCase(),f=$("filter").value,s=$("sort").value;let a=state.apps.filter(x=>(!q||[x.roblox_username,x.roblox_user_id,x.discord_username,x.discord_id].some(v=>String(v||"").toLowerCase().includes(q)))&&(f==="all"||x.status===f));a.sort((x,y)=>s==="name"?String(x.roblox_username||"").localeCompare(String(y.roblox_username||"")):s==="old"?Date.parse(x.created_at||0)-Date.parse(y.created_at||0):Date.parse(y.created_at||0)-Date.parse(x.created_at||0));return a;}
-function render(){const a=filtered();$("count").textContent=a.length+" results";$("list").innerHTML=a.length?a.map(x=>`<article class="app"><div><div class="appname">${esc(x.roblox_username||"Unknown user")}</div><div class="meta">Discord: ${esc(x.discord_username||"Not provided")} · ${esc(x.application_type||"Application")} · ${esc(x.created_at?new Date(x.created_at).toLocaleString():"Date unavailable")}</div></div><div class="actions"><span class="tag ${esc(x.status||"pending")}">${esc(pretty(x.status))}</span><button class="btn" data-open="${esc(x.id)}">Review</button></div></article>`).join(""):'<div class="empty">No applications found.</div>';document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{const app=state.apps.find(x=>String(x.id)===b.dataset.open);if(app)openApp(app);}));}
-async function openApp(app){state.selected=app;$("profile").hidden=false;$("appTitle").textContent=app.roblox_username||"Applicant";$("appMeta").textContent="Application #"+app.id+" · "+pretty(app.status);const fields=[["Roblox username",app.roblox_username],["Roblox user ID",app.roblox_user_id],["Discord username",app.discord_username],["Discord ID",app.discord_id],["Application type",app.application_type],["Experience",app.experience],["Motivation",app.motivation],["Additional answers",app.goals],["Submitted",app.created_at?new Date(app.created_at).toLocaleString():"Unavailable"],["Current status",pretty(app.status)]];$("answers").innerHTML=fields.map(([k,v])=>`<div class="detail ${String(v||"").length>250?"wide":""}"><label>${esc(k)}</label><div>${esc(v||"Not provided")}</div></div>`).join("");$("profile").scrollIntoView({behavior:"smooth"});await loadWorkflow();}
-async function loadWorkflow(){if(!state.selected)return;try{const d=await request(WORK+"?id="+encodeURIComponent(state.selected.id));state.workflow=d;renderWorkflow();await request(WORK,{method:"POST",body:JSON.stringify({action:"mark_read",application_id:String(state.selected.id)})});}catch(e){notice(e.message+" Run the Supabase setup SQL if workflow tables have not been created.","error");}}
-function renderWorkflow(){const w=state.workflow;if(!w)return;const votes=w.votes||[],yes=votes.filter(v=>v.vote==="approve").length,no=votes.filter(v=>v.vote==="reject").length,lead=new Set(["senior executive staffing","staffing co-lead","staffing lead","chief administrative officer","chief operating officer","chief executive officer","vice president","president","vice chairman","chairman"]).has(String(state.role).toLowerCase());$("voteSummary").innerHTML=`<div class="vote-chip">Approve: <b>${yes}</b></div><div class="vote-chip">Reject: <b>${no}</b></div><div class="vote-chip">Votes cast: <b>${votes.length}/3</b></div><div class="vote-chip">Your authority: <b>${lead?"Leadership override":"Standard HR"}</b></div>`;$("votes").innerHTML=votes.length?votes.map(v=>`<div class="app"><div><b>${esc(v.reviewer_username)}</b><div class="meta">${esc(v.reviewer_role)} · ${esc(new Date(v.created_at).toLocaleString())}</div></div><span class="tag ${v.vote==="approve"?"accepted":"rejected"}">${esc(v.vote)}</span></div>`).join(""):'<div class="empty">No votes have been submitted yet.</div>';$("voteHint").textContent=lead?"Your vote can finalize this application immediately.":"Three unique eligible HR votes are required. The majority determines the outcome.";$("approve").disabled=$("reject").disabled=["accepted","rejected"].includes(state.selected.status)||votes.some(v=>String(v.reviewer_user_id)===String(w.reviewer.id));$("thread").innerHTML=(w.messages||[]).length?w.messages.map(m=>`<div class="msg ${m.sender_type==="applicant"?"applicant":""}"><small>${esc(m.sender_username)} · ${esc(m.sender_role)} · ${esc(new Date(m.created_at).toLocaleString())}${m.read_at?" · Read":""}</small><p>${esc(m.message)}</p></div>`).join(""):'<div class="empty">No messages yet. Start the conversation below.</div>';$("noteList").innerHTML=(w.notes||[]).length?w.notes.map(n=>`<div class="note"><b>${esc(n.author_username)} · ${esc(n.author_role)}</b><div class="meta">${esc(new Date(n.created_at).toLocaleString())}</div><p>${esc(n.note)}</p></div>`).join(""):'<div class="empty">No internal notes.</div>';$("auditList").innerHTML=(w.audit||[]).length?w.audit.map(a=>`<div class="note"><b>${esc(a.action.replaceAll("_"," "))}</b><div class="meta">${esc(a.actor_username)} · ${esc(a.actor_role)} · ${esc(new Date(a.created_at).toLocaleString())}</div><div>${esc(JSON.stringify(a.details||{}))}</div></div>`).join(""):'<div class="empty">No activity history.</div>';}
-async function vote(v){if(!state.selected)return;if(!confirm("Submit your "+v+" vote? You can only vote once on this application."))return;try{const d=await request(WORK,{method:"POST",body:JSON.stringify({action:"vote",application_id:String(state.selected.id),vote:v})});notice(d.final_status?"Decision finalized: "+pretty(d.final_status):"Vote recorded. "+d.vote_count+" of "+d.required_votes+" votes received.","success");await load();const updated=state.apps.find(a=>String(a.id)===String(state.selected.id));if(updated){state.selected=updated;$("appMeta").textContent="Application #"+updated.id+" · "+pretty(updated.status);}await loadWorkflow();}catch(e){notice(e.message,"error");}}
-async function send(action,field){const message=$(field).value.trim();if(!message)return notice("Please write something first.","error");try{await request(WORK,{method:"POST",body:JSON.stringify({action,application_id:String(state.selected.id),message})});$(field).value="";await loadWorkflow();notice(action==="message"?"Message sent to applicant.":"Internal note saved.","success");}catch(e){notice(e.message,"error");}}
-function exportCSV(){const rows=filtered();if(!rows.length)return notice("No applications to export.","error");const cols=["id","roblox_username","roblox_user_id","discord_username","discord_id","application_type","status","created_at","experience","motivation","goals"];const csv=[cols.join(","),...rows.map(a=>cols.map(k=>'"'+String(a[k]??"").replace(/"/g,'""')+'"').join(","))].join("\r\n");const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="random-supermarket-applications.csv";a.click();URL.revokeObjectURL(url);}
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));}));
-$("refresh").onclick=load;$("export").onclick=exportCSV;$("search").oninput=render;$("filter").onchange=render;$("sort").onchange=render;$("close").onclick=()=>{$("profile").hidden=true;state.selected=null;};$("approve").onclick=()=>vote("approve");$("reject").onclick=()=>vote("reject");$("sendMessage").onclick=()=>send("message","messageText");$("addNote").onclick=()=>send("note","noteText");load();
-</script></body></html>
+
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function notice(t,k=""){
+$("notice").textContent=t;
+$("notice").className=k;
+}
+
+function pretty(s){
+return String(s||"pending").replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+async function request(url,opts={}){
+const r=await fetch(url,{
+credentials:"same-origin",
+cache:"no-store",
+...opts,
+headers:{"Content-Type":"application/json",...(opts.headers||{})}
+});
+const d=await r.json().catch(()=>({}));
+if(r.status===401){
+location.href="/";
+throw Error("Sign in again.");
+}
+if(r.status===403)throw Error(d.error||"Access denied.");
+if(!r.ok)throw Error(d.error||"Request failed.");
+return d;
+}
+
+async function load(){
+if(state.busy)return;
+state.busy=true;
+$("refresh").disabled=true;
+notice("Synchronizing applications…");
+
+try{
+const d=await request(API);
+state.apps=Array.isArray(d.applications)?d.applications:[];
+state.role=d.role||"HR STAFF";
+$("role").textContent=state.role.toUpperCase();
+stats();
+render();
+$("sync").textContent="Synced "+new Date().toLocaleTimeString();
+notice("Applications synchronized.","success");
+}catch(e){
+notice(e.message,"error");
+}finally{
+state.busy=false;
+$("refresh").disabled=false;
+}
+}
+
+function stats(){
+$("total").textContent=state.apps.length;
+$("pending").textContent=state.apps.filter(a=>(a.status||"pending")==="pending").length;
+$("review").textContent=state.apps.filter(a=>a.status==="under_review").length;
+$("decided").textContent=state.apps.filter(a=>["accepted","rejected"].includes(a.status)).length;
+}
+
+function filtered(){
+const q=$("search").value.trim().toLowerCase();
+const f=$("filter").value;
+const s=$("sort").value;
+
+let a=state.apps.filter(x=>
+(!q||[x.roblox_username,x.roblox_user_id,x.discord_username,x.discord_id]
+.some(v=>String(v||"").toLowerCase().includes(q)))&&
+(f==="all"||x.status===f)
+);
+
+a.sort((x,y)=>
+s==="name"
+?String(x.roblox_username||"").localeCompare(String(y.roblox_username||""))
+:s==="old"
+?Date.parse(x.created_at||0)-Date.parse(y.created_at||0)
+:Date.parse(y.created_at||0)-Date.parse(x.created_at||0)
+);
+
+return a;
+}
+
+function render(){
+const a=filtered();
+$("count").textContent=a.length+" results";
+
+$("list").innerHTML=a.length?a.map(x=>`
+<article class="app">
+<div>
+<div class="appname">${esc(x.roblox_username||"Unknown user")}</div>
+<div class="meta">
+Discord: ${esc(x.discord_username||"Not provided")} ·
+${esc(x.application_type||"Application")} ·
+${esc(x.created_at?new Date(x.created_at).toLocaleString():"Date unavailable")}
+</div>
+</div>
+<div class="actions">
+<span class="tag ${esc(x.status||"pending")}">${esc(pretty(x.status))}</span>
+<button class="btn" data-open="${esc(x.id)}">Review</button>
+</div>
+</article>
+`).join(""):'<div class="empty">No applications found.</div>';
+
+document.querySelectorAll("[data-open]").forEach(b=>
+b.addEventListener("click",()=>{
+const app=state.apps.find(x=>String(x.id)===b.dataset.open);
+if(app)openApp(app);
+})
+);
+}
+
+async function openApp(app){
+state.selected=app;
+$("profile").hidden=false;
+$("appTitle").textContent=app.roblox_username||"Applicant";
+$("appMeta").textContent="Application #"+app.id+" · "+pretty(app.status);
+
+const fields=[
+["Roblox username",app.roblox_username],
+["Roblox user ID",app.roblox_user_id],
+["Discord username",app.discord_username],
+["Discord ID",app.discord_id],
+["Application type",app.application_type],
+["Experience",app.experience],
+["Motivation",app.motivation],
+["Additional answers",app.goals],
+["Submitted",app.created_at?new Date(app.created_at).toLocaleString():"Unavailable"],
+["Current status",pretty(app.status)]
+];
+
+$("answers").innerHTML=fields.map(([k,v])=>`
+<div class="detail ${String(v||"").length>250?"wide":""}">
+<label>${esc(k)}</label><div>${esc(v||"Not provided")}</div>
+</div>
+`).join("");
+
+$("profile").scrollIntoView({behavior:"smooth"});
+await loadWorkflow();
+}
+
+async function loadWorkflow(){
+if(!state.selected)return;
+
+try{
+const d=await request(WORK+"?id="+encodeURIComponent(state.selected.id));
+state.workflow=d;
+renderWorkflow();
+
+await request(WORK,{
+method:"POST",
+body:JSON.stringify({
+action:"mark_read",
+application_id:String(state.selected.id)
+})
+});
+}catch(e){
+notice(e.message+" Check that the Supabase workflow tables have been created.","error");
+}
+}
+
+function renderWorkflow(){
+const w=state.workflow;
+if(!w)return;
+
+const votes=w.votes||[];
+const yes=votes.filter(v=>v.vote==="approve").length;
+const no=votes.filter(v=>v.vote==="reject").length;
+
+const lead=new Set([
+"senior executive staffing",
+"staffing co-lead",
+"staffing lead",
+"chief administrative officer",
+"chief operating officer",
+"chief executive officer",
+"vice president",
+"president",
+"vice chairman",
+"chairman"
+]).has(String(state.role).toLowerCase());
+
+$("voteSummary").innerHTML=`
+<div class="vote-chip">Approve: <b>${yes}</b></div>
+<div class="vote-chip">Reject: <b>${no}</b></div>
+<div class="vote-chip">Votes cast: <b>${votes.length}/3</b></div>
+<div class="vote-chip">Your authority: <b>${lead?"Leadership override":"Standard HR"}</b></div>
+`;
+
+$("votes").innerHTML=votes.length?votes.map(v=>`
+<div class="app">
+<div>
+<b>${esc(v.reviewer_username)}</b>
+<div class="meta">${esc(v.reviewer_role)} · ${esc(new Date(v.created_at).toLocaleString())}</div>
+</div>
+<span class="tag ${v.vote==="approve"?"accepted":"rejected"}">${esc(v.vote)}</span>
+</div>
+`).join(""):'<div class="empty">No votes have been submitted yet.</div>';
+
+$("voteHint").textContent=lead
+?"Your vote can finalize this application immediately."
+:"Three unique eligible HR votes are required. The majority determines the outcome.";
+
+$("approve").disabled=$("reject").disabled=
+["accepted","rejected"].includes(state.selected.status)||
+votes.some(v=>String(v.reviewer_user_id)===String(w.reviewer.id));
+
+$("thread").innerHTML=(w.messages||[]).length
+?w.messages.map(m=>`
+<div class="msg ${m.sender_type==="applicant"?"applicant":""}">
+<small>${esc(m.sender_username)} · ${esc(m.sender_role)} · ${esc(new Date(m.created_at).toLocaleString())}${m.read_at?" · Read":""}</small>
+<p>${esc(m.message)}</p>
+</div>
+`).join("")
+:'<div class="empty">No messages yet. Start the conversation below.</div>';
+
+$("noteList").innerHTML=(w.notes||[]).length
+?w.notes.map(n=>`
+<div class="note">
+<b>${esc(n.author_username)} · ${esc(n.author_role)}</b>
+<div class="meta">${esc(new Date(n.created_at).toLocaleString())}</div>
+<p>${esc(n.note)}</p>
+</div>
+`).join("")
+:'<div class="empty">No internal notes.</div>';
+
+$("auditList").innerHTML=(w.audit||[]).length
+?w.audit.map(a=>`
+<div class="note">
+<b>${esc(a.action.replaceAll("_"," "))}</b>
+<div class="meta">${esc(a.actor_username)} · ${esc(a.actor_role)} · ${esc(new Date(a.created_at).toLocaleString())}</div>
+<div>${esc(JSON.stringify(a.details||{}))}</div>
+</div>
+`).join("")
+:'<div class="empty">No activity history.</div>';
+}
+
+async function vote(v){
+if(!state.selected)return;
+
+if(!confirm("Submit your "+v+" vote? You can only vote once on this application."))return;
+
+try{
+const d=await request(WORK,{
+method:"POST",
+body:JSON.stringify({
+action:"vote",
+application_id:String(state.selected.id),
+vote:v
+})
+});
+
+notice(
+d.final_status
+?"Decision finalized: "+pretty(d.final_status)
+:"Vote recorded. "+d.vote_count+" of "+d.required_votes+" votes received.",
+"success"
+);
+
+await load();
+
+const updated=state.apps.find(a=>String(a.id)===String(state.selected.id));
+
+if(updated){
+state.selected=updated;
+$("appMeta").textContent="Application #"+updated.id+" · "+pretty(updated.status);
+}
+
+await loadWorkflow();
+}catch(e){
+notice(e.message,"error");
+}
+}
+
+async function send(action,field){
+const message=$(field).value.trim();
+
+if(!message)return notice("Please write something first.","error");
+
+try{
+await request(WORK,{
+method:"POST",
+body:JSON.stringify({
+action,
+application_id:String(state.selected.id),
+message
+})
+});
+
+$(field).value="";
+await loadWorkflow();
+
+notice(
+action==="message"?"Message sent to applicant.":"Internal note saved.",
+"success"
+);
+}catch(e){
+notice(e.message,"error");
+}
+}
+
+function exportCSV(){
+const rows=filtered();
+if(!rows.length)return notice("No applications to export.","error");
+
+const cols=[
+"id","roblox_username","roblox_user_id","discord_username",
+"discord_id","application_type","status","created_at",
+"experience","motivation","goals"
+];
+
+const csv=[
+cols.join(","),
+...rows.map(a=>cols.map(k=>
+'"'+String(a[k]??"").replace(/"/g,'""')+'"'
+).join(","))
+].join("\r\n");
+
+const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="random-supermarket-applications.csv";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+document.querySelectorAll("[data-tab]").forEach(b=>
+b.addEventListener("click",()=>{
+document.querySelectorAll(".tab").forEach(x=>
+x.classList.toggle("active",x===b)
+);
+document.querySelectorAll(".section").forEach(x=>
+x.classList.toggle("active",x.id===b.dataset.tab)
+);
+})
+);
+
+$("refresh").onclick=load;
+$("export").onclick=exportCSV;
+$("search").oninput=render;
+$("filter").onchange=render;
+$("sort").onchange=render;
+
+$("close").onclick=()=>{
+$("profile").hidden=true;
+state.selected=null;
+};
+
+$("approve").onclick=()=>vote("approve");
+$("reject").onclick=()=>vote("reject");
+$("sendMessage").onclick=()=>send("message","messageText");
+$("addNote").onclick=()=>send("note","noteText");
+
+load();
+</script>
+</body>
+</html>
