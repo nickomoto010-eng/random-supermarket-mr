@@ -47,26 +47,25 @@ module.exports = async function handler(req, res) {
     return res.status(405).send("Method not allowed");
   }
 
-  const { code, state, error } = req.query || {};
+  res.setHeader("Cache-Control", "no-store");
+  const { code, state, error, error_description } = req.query || {};
 
   if (error || !code || !state) {
-    return res.status(400).send("Roblox sign-in was cancelled or invalid.");
+    console.warn("Roblox OAuth authorization was not completed:", String(error_description || error || "Unknown authorization error"));
+    return res.redirect(302, "/?roblox=error");
   }
 
   const {
     ROBLOX_CLIENT_ID,
     ROBLOX_CLIENT_SECRET,
     ROBLOX_REDIRECT_URI,
-    SESSION_SECRET,
-    APP_BASE_URL
+    SESSION_SECRET
   } = process.env;
 
   if (
     !ROBLOX_CLIENT_ID ||
-    !ROBLOX_CLIENT_SECRET ||
     !ROBLOX_REDIRECT_URI ||
-    !SESSION_SECRET ||
-    !APP_BASE_URL
+    !SESSION_SECRET
   ) {
     return res.status(500).send("OAuth configuration is incomplete.");
   }
@@ -93,9 +92,9 @@ module.exports = async function handler(req, res) {
           grant_type: "authorization_code",
           code: String(code),
           client_id: ROBLOX_CLIENT_ID,
-          client_secret: ROBLOX_CLIENT_SECRET,
           redirect_uri: ROBLOX_REDIRECT_URI,
-          code_verifier: oauthState.verifier
+          code_verifier: oauthState.verifier,
+          ...(ROBLOX_CLIENT_SECRET ? { client_secret: ROBLOX_CLIENT_SECRET } : {})
         })
       }
     );
@@ -105,7 +104,8 @@ module.exports = async function handler(req, res) {
     if (!tokenResponse.ok || !tokenData.access_token) {
       console.error("Roblox token exchange failed:", {
         status: tokenResponse.status,
-        error: tokenData.error || "unknown"
+        error: tokenData.error || "unknown",
+        description: tokenData.error_description || tokenData.message || ""
       });
 
       return res.status(400).send("Roblox token verification failed.");
@@ -141,7 +141,7 @@ module.exports = async function handler(req, res) {
       `rs_roblox_session=${session}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=21600`
     );
 
-    return res.redirect(302, "/");
+    return res.redirect(302, "/?roblox=connected");
 
   } catch (err) {
     console.error("Roblox callback error:", err.message);
