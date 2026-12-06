@@ -1019,6 +1019,22 @@ async function returnToApplications() {
 
 async function initializePortal() {
   const verifyBtn = $('verifyBtn');
+  const callbackParams = new URLSearchParams(location.search);
+  const callbackStatus = callbackParams.get('roblox');
+  const callbackReason = callbackParams.get('reason');
+
+  if (callbackStatus === 'error') {
+    const messages = {
+      authorization_denied: 'Roblox authorization was cancelled or denied. Please try again.',
+      missing_callback_details: 'Roblox returned without the required sign-in details. Check the OAuth redirect URL.',
+      server_configuration: 'The Roblox sign-in settings are incomplete in the hosting environment.',
+      expired_or_invalid_state: 'The sign-in session expired or could not be verified. Start again from this page.',
+      token_exchange: 'Roblox returned an authorization code, but the server could not exchange it for a sign-in token. Check the Client ID, Client Secret, and exact Redirect URI.',
+      profile_lookup: 'Roblox sign-in succeeded, but the account profile could not be retrieved.',
+      callback_processing: 'The server received the Roblox response but could not finish creating your session.'
+    };
+    setStatus('verifyStatus', messages[callbackReason] || 'Roblox sign-in could not be completed. Please try again.', 'error');
+  }
 
   try {
     const response = await fetch('/api/roblox/me',{
@@ -1029,17 +1045,24 @@ async function initializePortal() {
 
     if (!response.ok) {
       show('verifyPanel');
+      if (callbackStatus === 'connected') {
+        setStatus('verifyStatus', 'Roblox returned successfully, but the sign-in session was not saved. Check that the callback and dashboard use the same exact domain.', 'error');
+      }
       return;
     }
 
     const data = await response.json();
 
     if (data.authenticated && data.user) {
+      if (callbackStatus) history.replaceState({}, document.title, location.pathname);
       renderUser(data.user);
       return;
     }
 
     show('verifyPanel');
+    if (callbackStatus === 'connected') {
+      setStatus('verifyStatus', 'Roblox returned successfully, but no valid session was found. Please try signing in again.', 'error');
+    }
 
   } catch (error) {
     console.error('Portal session check failed:',error);
